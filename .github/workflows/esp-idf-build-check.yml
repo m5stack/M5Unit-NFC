@@ -20,6 +20,9 @@ on:
       - 'examples/UnitUnified/**.c'
       - 'examples/UnitUnified/**/CMakeLists.txt'
       - 'examples/UnitUnified/**/Kconfig.projbuild'
+      - 'examples/UnitUnified/**/idf_component.yml'
+      - 'examples/UnitUnified/**/sdkconfig.defaults*'
+      - 'examples/UnitUnified/**/partitions.csv'
       - 'examples/UnitUnified/common/**'
       - '.github/workflows/esp-idf-build-check.yml'
   pull_request:
@@ -36,6 +39,9 @@ on:
       - 'examples/UnitUnified/**.c'
       - 'examples/UnitUnified/**/CMakeLists.txt'
       - 'examples/UnitUnified/**/Kconfig.projbuild'
+      - 'examples/UnitUnified/**/idf_component.yml'
+      - 'examples/UnitUnified/**/sdkconfig.defaults*'
+      - 'examples/UnitUnified/**/partitions.csv'
       - 'examples/UnitUnified/common/**'
       - '.github/workflows/esp-idf-build-check.yml'
   workflow_dispatch:
@@ -63,8 +69,10 @@ jobs:
       max-parallel: 20
       matrix:
         # idf boundaries: 5.1.7 = oldest legacy-driver (5.0.x dropped: M5GFX needs esp_mm added
-        # in 5.1), 5.4.4 = new driver/*_master.h + touch_sens.h era, 5.5.4 = latest.
-        idf: [v5.1.7, v5.4.4, v5.5.4]
+        # in 5.1), 5.4.4 = new driver/*_master.h + touch_sens.h era, 5.5.4 = latest, 6.1 = GCC 15
+        # and C++26 by default, where the Kconfig default for COMPILER_DISABLE_DEFAULT_ERRORS flips
+        # to n (common/sdkconfig.defaults pins it back to y).
+        idf: [v5.1.7, v5.4.4, v5.5.4, v6.1]
         # Cross design: NFCA Detect gets both variants (UnitNFC / CapCC1101) — primary protocol.
         # NFCB/F/V Detect get UnitNFC only — protocol-specific compile check, no need to repeat
         # the CapCC1101 variant per family (CapCC1101 is exercised by NFCA + chip job suffices).
@@ -89,6 +97,12 @@ jobs:
 #            variant: USING_CAP_CC1101
           - label: NFCV-Detect-UnitNFC (basic)
             example_path: examples/UnitUnified/NFCV/Detect
+            variant: USING_UNIT_NFC
+          # ViaPaHub reaches the unit through a hub and switches family at run time, neither of
+          # which any other example does. UnitNFC only: the i2c_hub variant offers UnitRFID2 too,
+          # but that lives in another repository
+          - label: ViaPaHub-UnitNFC (i2c_hub)
+            example_path: examples/UnitUnified/ViaPaHub
             variant: USING_UNIT_NFC
 #          - label: NFCV-Detect-CapCC1101 (basic)      # cross design — covered by NFCA CapCC1101
 #            example_path: examples/UnitUnified/NFCV/Detect
@@ -123,12 +137,18 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        target: [esp32, esp32c6, esp32h2, esp32p4]
-        idf: [v5.1.7, v5.4.4, v5.5.4]
+        target: [esp32, esp32c3, esp32c5, esp32c6, esp32h2, esp32p4]
+        idf: [v5.1.7, v5.4.4, v5.5.4, v6.1]
         exclude:
           # esp32p4 stable from IDF v5.3 (M5GFX P4 verified on 5.4/5.5). 5.1.7 not applicable.
           - target: esp32p4
             idf: v5.1.7
+          # esp32c5 is GA from IDF v5.5 (a preview target in v5.4, which PREVIEW_TARGETS
+          # names). Earlier versions not applicable.
+          - target: esp32c5
+            idf: v5.1.7
+          - target: esp32c5
+            idf: v5.4.4
     steps:
       - name: Checkout
         uses: actions/checkout@v4

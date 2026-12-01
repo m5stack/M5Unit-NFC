@@ -405,22 +405,27 @@ struct ATS {
     std::array<uint8_t, 32> historical{};  //!< Historical bytes(optional)
     uint8_t historical_len{};              //!< Length of historical bytes
 
+    //! @brief Is TA valid?
     inline bool validTA() const
     {
         return T0 & 0x10;
     }
+    //! @brief Is TB valid?
     inline bool validTB() const
     {
         return T0 & 0x20;
     }
+    //! @brief Is TC valid?
     inline bool validTC() const
     {
         return T0 & 0x40;
     }
+    //! @brief Gets the FSCI (frame size code)
     inline uint8_t fsci() const
     {
         return T0 & 0x0F;
     }
+    //! @brief Gets the maximum bitrate for PICC to PCD (DR)
     inline Bitrate maximumBitrateDR() const
     {
         if (!validTA()) {
@@ -429,6 +434,7 @@ struct ATS {
         const uint8_t v = TA & 0x07;
         return (v <= 3) ? static_cast<Bitrate>(v) : Bitrate::Invalid;
     }
+    //! @brief Gets the maximum bitrate for PCD to PICC (DS)
     inline Bitrate maximumBitrateDS() const
     {
         if (!validTA()) {
@@ -437,23 +443,31 @@ struct ATS {
         const uint8_t v = (TA >> 4) & 0x07;
         return (v <= 3) ? static_cast<Bitrate>(v) : Bitrate::Invalid;
     }
+    //! @brief Does the PICC support different DR and DS?
     inline bool supportsAsymmetricSpeed() const
     {
         return validTA() && (TA & 0x80);
     }
+    //! @brief Gets the FWI (frame waiting integer)
     inline uint8_t fwi() const
     {
         return validTB() ? (TB >> 4) : 0x00;
     }
+    //! @brief Gets the SFGI (start-up frame guard integer)
     inline uint8_t sfgi() const
     {
         return validTB() ? (TB & 0x0F) : 0x00;
     }
+    //! @brief Gets the start-up frame guard time in carrier cycles
     inline uint32_t sfgt_fc() const
     {
         const uint8_t v = sfgi();
         return (v == 0 || v == 15) ? 0u : (256u * 16u * (1u << v));
     }
+    /*!
+      @brief Gets the start-up frame guard time in milliseconds
+      @param fc Carrier frequency in Hz (13.56e6f for NFC)
+     */
     inline uint32_t sfgt_ms(const float fc) const
     {
         const uint32_t sfgt = sfgt_fc();
@@ -464,10 +478,12 @@ struct ATS {
         uint32_t ms    = static_cast<uint32_t>(us / 1000.f);
         return ms ? ms : 1;
     }
+    //! @brief Does the PICC support NAD?
     inline bool supportsNAD() const
     {
         return validTC() && (TC & 0x01);
     }
+    //! @brief Does the PICC support CID?
     inline bool supportsCID() const
     {
         return validTC() && (TC & 0x02);
@@ -752,17 +768,29 @@ constexpr uint32_t TIMEOUT_SELECT{8};    // 4
 constexpr uint32_t TIMEOUT_ANTICOLL{8};  // 8
 constexpr uint32_t TIMEOUT_HALT{2};
 constexpr uint32_t TIMEOUT_GET_VERSION{5};  // 5
+// Ultralight C answers the first half of the 3DES authentication within 5 ms (MF0ICU2 Table 24),
+// where the MIFARE Classic authentication below answers within 1 ms (MF1S50YYX Table 12)
 constexpr uint32_t TIMEOUT_3DES{10};
 constexpr uint32_t TIMEOUT_AUTH1{4};   // 2
 constexpr uint32_t TIMEOUT_AUTH2{16};  // 10
 constexpr uint32_t TIMEOUT_READ{12};
-constexpr uint32_t TIMEOUT_FAST_READ{2};
-constexpr uint32_t TIMEOUT_FAST_READ_4PAGE{4};    // 3.7
-constexpr uint32_t TIMEOUT_FAST_READ_12PAGE{4};   // 3.7
-constexpr uint32_t TIMEOUT_FAST_READ_32PAGE{12};  // 11.8
+// FAST_READ answers within 5 ms (NTAG213/215/216 Table 32) and then takes 0.85 ms for every four
+// pages it sends at 106 kbps, and the wait covers both because the end of the reception is what it
+// waits for. The numbers below are that sum, rounded up, plus the end of communication
+constexpr uint32_t TIMEOUT_FAST_READ{8};          // 1 page:      5 + 0.5
+constexpr uint32_t TIMEOUT_FAST_READ_4PAGE{10};   // 2-3 pages:   5 + 1.3
+constexpr uint32_t TIMEOUT_FAST_READ_12PAGE{12};  // 4-11 pages:  5 + 3.9
+constexpr uint32_t TIMEOUT_FAST_READ_32PAGE{20};  // 12-31 pages: 5 + 10.7
 constexpr uint32_t TIMEOUT_WRITE1{5};
 constexpr uint32_t TIMEOUT_WRITE2{10};
+// The WRITE of a Type 2 Tag carries its data in the same frame as the command, so the answer only
+// comes once the page has been programmed. NTAG213/215/216 (Table 34), NTAG210/212 and Ultralight C
+// all ask for 10 ms, and the tables exclude the end of communication, so the wait is set past it
+constexpr uint32_t TIMEOUT_WRITE_PAGE{15};
 constexpr uint32_t TIMEOUT_VALUE_BLOCK{5};  // Value block operation
+// Transfer writes the value back to the memory, which takes longer than the three commands that only
+// load it: 10 ms instead of 5 (MF1S50YYX Table 29 against Table 27), again plus the end of communication
+constexpr uint32_t TIMEOUT_TRANSFER{15};
 constexpr uint32_t TIMEOUT_RATS{5};
 constexpr uint32_t TIMEOUT_DESELECT{8};
 ///@}

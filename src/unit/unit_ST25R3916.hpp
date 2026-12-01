@@ -37,7 +37,9 @@ struct AdapterST25R3916;
   @brief ST25R3916 Unit
  */
 class UnitST25R3916 : public Component {
-    M5_UNIT_COMPONENT_HPP_BUILDER(UnitST25R3916, 0x50 /* I2C address */);
+    // No move: begin() hands `this` to gpio_isr_handler_add(), so a moved-from object would stay
+    // the one the ISR calls back into.
+    M5_UNIT_COMPONENT_HPP_BUILDER_WITHOUT_MOVE(UnitST25R3916, 0x50 /* I2C address */);
 
 public:
     /*!
@@ -59,9 +61,19 @@ public:
     virtual bool begin() override;
     /*!
       @brief Update the unit state
-      @param force Force update regardless of internal interval
+      @param force Poll the interrupts even if config_t::update_interval_ms has not elapsed
      */
     virtual void update(const bool force = false) override;
+    /*!
+      @brief Number of interrupt polls in update() that failed
+      @return Failed poll count since begin()
+      @note A failed poll loses nothing by itself: the chip holds each interrupt bit until it is
+      read, so the next poll picks it up. A count that climbs says the I2C bus is unreliable
+     */
+    inline uint32_t updateFailedCount() const
+    {
+        return _update_failed;
+    }
 
     /*!
       @struct config_t
@@ -74,6 +86,25 @@ public:
         bool using_irq{};                    //!< Exists IRQ PIN?
         uint8_t irq{};                       //!< IRQ PIN
         bool emulation{};                    //!< Emulation mode?
+        /*!
+          @brief Largest FIFO read issued in one I2C transaction, in bytes
+          @details Arduino's Wire reads at most as many bytes as its buffer holds (128 by
+          default), and a core before 3.3.11 writes past that buffer instead of refusing the
+          read, so a longer FIFO read is taken in pieces no larger than this. Raise it to match a
+          larger Wire::setBufferSize() and spend fewer transactions, or lower it to match a
+          smaller one. Values below st25r3916::I2C_READ_CHUNK_MIN are raised to it, since Wire
+          refuses a smaller buffer. Has no effect on SPI, which has no such limit.
+         */
+        uint16_t i2c_read_chunk{st25r3916::I2C_READ_CHUNK_DEFAULT};
+        /*!
+          @brief Shortest gap between two interrupt polls in update(), in milliseconds
+          @details Only meaningful without an IRQ pin, where update() reads the interrupt
+          registers to keep track of what the chip has raised. That read costs three I2C
+          transactions, so a loop that returns quickly can spend a lot of bus time on it. Zero,
+          the default, polls on every call. A larger value delays when the stored interrupts
+          catch up without losing any, since the chip holds each bit until it is read.
+         */
+        uint16_t update_interval_ms{};
     };
 
     ///@name Settings for begin
@@ -102,7 +133,7 @@ public:
      */
     inline m5::nfc::NFC NFCMode() const
     {
-        return _nfcMode;
+        return _nfc_mode;
     }
     /*!
       @brief Configure NFC mode
@@ -156,8 +187,7 @@ public:
      */
     bool writeInitiatorOperationMode(const st25r3916::InitiatorOperationMode mode, const uint8_t optional = 0);
     /*!
-      @brief Write the initiator operation mode and transition to target mode
-      @details writeModeDefinition
+      @brief Write the target operation mode and transition to target mode
       @param mode TargetOperationMode
       @param optional Other setting bits
       @return True if successful
@@ -185,11 +215,15 @@ public:
     bool readFIFOSize(uint16_t& bytes, uint8_t& bits);
     /*!
       @brief Read from FIFO
-      @param[out] actual Actual read size
+      @param[out] actual Number of bytes placed in buf
       @param[out] buf Buffer
       @param buf_size Buffer size
       @retval == 0 Failed
-      @retval != 0 Upper 16 bits: Number of bits read Lower 16 bits: Number of bytes read
+      @retval != 0 What the FIFO held before the read: upper 16 bits the bits of its last byte if that
+      byte was incomplete, lower 16 bits its byte count
+      @note The byte count is what the FIFO held, not what was read. They differ once buf_size is the
+      smaller of the two, and the FIFO count also covers the CRC the chip appends. Read sizes come from
+      actual
      */
     uint32_t readFIFO(uint16_t& actual, uint8_t* buf, const uint16_t buf_size);
     /*!
@@ -971,7 +1005,7 @@ public:
       @brief Read the error and wake-up interrupt
       @param[out] value Value
       @return True if successful
-      @warning After Main interrupt register has been read, its content is set to 0
+      @warning Reading this register clears its content
      */
     inline bool readErrorAndWakeupInterrupt(uint8_t& value)
     {
@@ -1101,7 +1135,7 @@ public:
     /*!
       @brief Write the number of transmitted bytes and after bytes
       @param bytes Number of full bytes to be transmitted
-      @param afterBytes Number of bits to transmit after the last full byte
+      @param bits Number of bits to transmit after the last full byte
       @return True if successful
      */
     inline bool writeNumberOfTransmittedBytes(const uint16_t bytes, const uint8_t bits)
@@ -1766,16 +1800,15 @@ public:
     /*!
       @brief Transceive
       @param rx Receive buffer
-      @param[in/out] rx_len in:Size of receive buffer out:actual read size
+      @param[in,out] rx_len in:Size of receive buffer out:actual read size
       @param tx Send buffer
       @param tx_len Size of send buffer
       @param timeout_ms Timeout(ms)
       @param min_rx_len Minimum expected receive bytes
-      @retval == 0 Failed
-      @retval != 0 Upper 16 bits: Number of bits read Lower 16 bits: Number of bytes read
+      @return True if successful
      */
-    uint32_t nfcaTransceive(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len,
-                            const uint32_t timeout_ms, const uint16_t min_rx_len = 0);
+    bool nfcaTransceive(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len,
+                        const uint32_t timeout_ms, const uint16_t min_rx_len = 0);
     /*!
       @brief Transmit raw bytes (no receive)
       @param tx Send buffer
@@ -1794,7 +1827,7 @@ public:
     /*!
       @brief Receive raw bytes (no transmit)
       @param rx Receive buffer
-      @param[in/out] rx_len in:Size of receive buffer out:actual read size
+      @param[in,out] rx_len in:Size of receive buffer out:actual read size
       @param timeout_ms Timeout(ms)
       @param min_rx_len Minimum expected receive bytes
       @return True if successful
@@ -1902,10 +1935,11 @@ public:
     /*!
       @brief Transceive with NFC-B PICC
       @param[out] rx Receive buffer
-      @param[in/out] rx_len in:Size of receive buffer out:actual read size
+      @param[in,out] rx_len in:Size of receive buffer out:actual read size
       @param tx Send buffer
       @param tx_len Size of send buffer
       @param timeout_ms Timeout(ms)
+      @param min_rx_len Minimum expected receive bytes
       @return True if successful
      */
     bool nfcbTransceive(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len,
@@ -1921,8 +1955,9 @@ public:
     /*!
       @brief Receive from NFC-B PICC
       @param[out] rx Receive buffer
-      @param[in/out] rx_len in:Size of receive buffer out:actual read size
+      @param[in,out] rx_len in:Size of receive buffer out:actual read size
       @param timeout_ms Timeout(ms)
+      @param min_rx_len Minimum expected receive bytes
       @return True if successful
      */
     bool nfcbReceive(uint8_t* rx, uint16_t& rx_len, const uint32_t timeout_ms, const uint16_t min_rx_len = 0);
@@ -1934,10 +1969,11 @@ public:
     /*!
       @brief Transceive with NFC-F PICC
       @param[out] rx Receive buffer
-      @param[in/out] rx_len in:Size of receive buffer out:actual read size
+      @param[in,out] rx_len in:Size of receive buffer out:actual read size
       @param tx Send buffer
       @param tx_len Size of send buffer
       @param timeout_ms Timeout(ms)
+      @param min_rx_len Minimum expected receive bytes
       @return True if successful
      */
     bool nfcfTransceive(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len,
@@ -1960,8 +1996,9 @@ public:
     /*!
       @brief Receive from NFC-F PICC
       @param[out] rx Receive buffer
-      @param[in/out] rx_len in:Size of receive buffer out:actual read size
+      @param[in,out] rx_len in:Size of receive buffer out:actual read size
       @param timeout_ms Timeout(ms)
+      @param min_rx_len Minimum expected receive bytes
       @return True if successful
      */
     bool nfcfReceive(uint8_t* rx, uint16_t& rx_len, const uint32_t timeout_ms, const uint16_t min_rx_len = 0);
@@ -1973,7 +2010,7 @@ public:
     /*!
       @brief Transceive
       @param[out] rx Receive buffer
-      @param[in/out] rx_len in:Size of receive buffer out:actual read size
+      @param[in,out] rx_len in:Size of receive buffer out:actual read size
       @param tx Send buffer
       @param tx_bytes Size of send buffer
       @param timeout_ms Timeout(ms)
@@ -1999,7 +2036,7 @@ public:
     /*!
       @brief Receive from NFC-V PICC
       @param[out] rx Receive buffer
-      @param[in/out] rx_len in:Size of receive buffer out:actual read size
+      @param[in,out] rx_len in:Size of receive buffer out:actual read size
       @param timeout_ms Timeout(ms)
       @param min_rx_len Minimum expected receive bytes
       @return True if successful
@@ -2074,6 +2111,17 @@ protected:
 
     uint32_t wait_for_interrupt(const uint32_t irq, const uint32_t timeout_ms = 100);
 
+    /*
+      Wait until a frame has been received
+      @param timeout_ms How long to wait for the end of the reception
+      @param required_size Smallest number of bytes the caller can work with
+      @return True when a frame is there to read
+      @note I_rxe is the only thing that says the frame is complete, so that is what the wait is for.
+      Should it never arrive while the reception did start, the FIFO fill level stands in for it, and
+      then required_size is the whole of the test. Leaving required_size at its default means the
+      caller is taken to accept a single byte, which on that fallback path reports a frame while it
+      may still be arriving: pass the smallest response the protocol allows instead.
+     */
     bool wait_for_FIFO(const uint32_t timeout_ms, const uint16_t required_size = 0);
     bool read_FIFO(std::vector<uint8_t>& out);
 
@@ -2129,14 +2177,18 @@ protected:
     bool mifare_classic_authenticate(const m5::nfc::a::Command cmd, const m5::nfc::a::PICC& picc, const uint8_t block,
                                      const m5::nfc::a::mifare::classic::Key& key);
 
+    // Protected so a test can plant a stale I_rxs and hold wait_for_FIFO() to waiting for the end of
+    // the reception instead of settling for its start.
+    volatile uint32_t _stored_irq{};
+
 private:
     config_t _cfg{};
-
-    volatile uint32_t _stored_irq{};
     uint32_t _enabled_irq{};  // for !_using_irq
+    m5::utility::elapsed_time_t _latest_update{};
+    uint32_t _update_failed{};
 
     volatile bool _interrupt_occurred{};
-    m5::nfc::NFC _nfcMode{};
+    m5::nfc::NFC _nfc_mode{};
     bool _encrypted{};
     bool _using_irq{};
 

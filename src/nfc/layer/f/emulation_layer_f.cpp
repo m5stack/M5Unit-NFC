@@ -9,6 +9,7 @@
 */
 #include "emulation_layer_f.hpp"
 #include "nfc/a/nfca.hpp"
+#include <utility>
 #include <M5Utility.hpp>
 
 using namespace m5::nfc;
@@ -59,11 +60,17 @@ inline bool is_system_code_wildcard(const uint8_t sc[2])
 {
     return sc && sc[0] == 0xFF && sc[1] == 0xFF;
 }
-
 }  // namespace
 
 namespace m5 {
 namespace nfc {
+
+EmulationLayerF::EmulationLayerF(std::unique_ptr<Adapter> adapter) : _impl(std::move(adapter))
+{
+    if (!_impl) {
+        M5_LIB_LOGE("Adapter is null, the layer must not be used");
+    }
+}
 
 EmulationLayerF::~EmulationLayerF() = default;
 
@@ -189,8 +196,8 @@ EmulationLayerF::State EmulationLayerF::receive_callback(const State s, const ui
                     SENSF_RES[18] = 0x83;  // Auto detect, 424, 212
                 }
                 if (is_system_code_ndef(rx + 2)) {
-                    auto ptr = block_to_address(_memory, _memory_size, lite_s::MC.number);
-                    if (!ptr || ptr[3] == 0x00) {  // SYS_OP is not support NDEF
+                    const uint8_t* ptr = block_to_address(_memory, _memory_size, lite_s::MC.number);
+                    if (!ptr || ptr[3] == 0x00) {  // SYS_OP does not support NDEF
                         break;
                     }
                 }

@@ -51,6 +51,15 @@ public:
     explicit NFCLayerA(m5::unit::UnitST25R3916& u);
     //! @brief Constructor with CapST25R3916 (SPI variant)
     explicit NFCLayerA(m5::unit::CapST25R3916& u);
+    /*!
+      @brief Constructor with a chip adapter
+      @param adapter Adapter that drives the chip
+      @note Lets a chip this library does not know about be used without editing this header. The
+      layer takes ownership of the adapter
+      @pre adapter must not be null
+     */
+    explicit NFCLayerA(std::unique_ptr<Adapter> adapter);
+    //! @brief Destructor, which wipes any MIFARE Plus session keys it still holds
     virtual ~NFCLayerA();
 
     ///@name override
@@ -198,7 +207,7 @@ public:
       Internally performs a WUPA (Wake-Up) followed by anti-collision and SELECT
       sequence using the last known PICC
       @return True if successful
-      @pre A valid`_activePICC is stored (i.e., at least one PICC was previously activated)
+      @pre A valid `_activePICC` is stored (i.e., at least one PICC was previously activated)
       @note Use this to recover from transient communication errors without performing a full REQA/detect cycle
      */
     inline bool reactivate()
@@ -220,7 +229,7 @@ public:
     /*!
       @brief Identify the specified PICC type
       @details Classification Based on AN10883
-      @param[in/out] picc PICC
+      @param[in,out] picc PICC
       @return True if successful
       @warning Before calling, the previously active PICC is deactivated
       @post PICC transitions: ACTIVE -> HALT, whether the type was identified or not
@@ -235,7 +244,8 @@ public:
       @param rx Buffer (at least 4 bytes)
       @param addr Block/Page address
       @return True if successful
-      @warning Only PICC supporting the FAST_READ command is possible
+      @note A PICC without FAST_READ costs a whole 16-byte block read, from which the page is taken
+      @pre The block must be authenticated if MIFARE classic
      */
     bool read4(uint8_t rx[4], const uint8_t addr);
     /*!
@@ -248,10 +258,11 @@ public:
     bool read16(uint8_t rx[16], const uint8_t addr);
     /*!
       @brief Read any bytes from user area
-      @details Continue reading only the user area from the first block of the user area until rx_len is satisfied
+      @details Continue reading only the user area from saddr until rx_len is satisfied
       @param rx Buffer
-      @param[in/out] rx_len in:buffer size, out:actual read size
+      @param[in,out] rx_len in:buffer size, out:actual read size
       @param saddr Reading start block/page address
+      @param key MIFARE classic key
       @return True if successful
       @warning For FAST_READ-compatible PICC, the rx is in 4-byte units. for others, it is in 16-byte units
       @pre Target blocks must be authenticatable using the specified key if MIFARE classic
@@ -261,7 +272,7 @@ public:
     /*!
       @brief Read any bytes from user area (MIFARE Plus SL3)
       @param rx Buffer
-      @param[in/out] rx_len in:buffer size, out:actual read size
+      @param[in,out] rx_len in:buffer size, out:actual read size
       @param saddr Reading start block address
       @param key AES sector key (for MIFARE Plus SL3)
       @return True if successful
@@ -296,10 +307,11 @@ public:
     bool write16(const uint8_t addr, const uint8_t* tx, const uint16_t tx_len, const bool safety = true);
     /*!
       @brief Write any bytes to user area
-      @details Continue writing only the user area from the first block of the user area until tx_len is satisfied
+      @details Continue writing only the user area from saddr until tx_len is satisfied
       @param saddr Writing start block/page address
       @param tx Buffer
       @param tx_len buffer size
+      @param key MIFARE classic key
       @return True if successful
       @warning For NTAG and Ultralight series, the tx is in 4-byte units; for others, it is in 16-byte units
       @warning If the value is less than the unit, it is padded with 0x00
@@ -322,17 +334,17 @@ public:
 
     /*!
       @brief Dump all blocks/files
-      @param key MIFARE classic key for Classic
+      @param mkey MIFARE classic key for Classic
       @return True if successful
       @pre All blocks must be authenticatable using the specified key if MIFARE classic
      */
     bool dump(const m5::nfc::a::mifare::classic::Key& mkey = m5::nfc::a::mifare::classic::DEFAULT_KEY);
     /*!
       @brief Dump 1 block
-      @param addr Block address
+      @param block Block address
       @return True if successful
       @note The sector to which the block belongs is dumped
-      @pre The block must be authenticated if MIFARE classic/PlusS3
+      @pre The block must be authenticated if MIFARE Classic / Plus SL3
     */
     bool dump(const uint8_t block);
     ///@}
@@ -377,7 +389,7 @@ public:
       |C1|C2|C3|read|write|increment|decrement,transfer, restore|Application|
       |---|---|---|---|---|---|---|---|
       |0|0|0|keyA/B|keyA/B|keyA/B|keyA/B|transport configuration|
-      |0|1|0|keyA/B|never |neve  |never |read/write block|
+      |0|1|0|keyA/B|never |never |never |read/write block|
       |1|0|0|keyA/B|keyB  |never |never |read/write block|
       |1|1|0|keyA/B|keyB  |keyB  |keyA/B|value block|
       |0|0|1|keyA/B|never |never |keyA/B|value block|
@@ -406,7 +418,6 @@ public:
       @brief Is specific block the value block?
       @param[out] is_value_block true if block is the value block
       @param block Block
-      @param key MIFARE classic key
       @return True if successful
       @pre The specified block is authenticated
      */
@@ -676,6 +687,10 @@ protected:
 private:
     bool mifare_plus_transceive_raw(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len);
 
+    // Drops the MIFARE Plus session and wipes its keys. Called wherever the active PICC is dropped,
+    // so that an authenticated session never outlives the card it was established with
+    void clear_mifare_plus_session();
+
     // Session state for MIFARE Plus
     struct MifarePlusSession {
         bool authenticated{};
@@ -692,31 +707,130 @@ private:
     std::unique_ptr<Adapter> _impl;
 };
 
-///@cond
-// Impl for units
+/*!
+  @struct NFCLayerA::Adapter
+  @brief Chip interface for NFC-A
+  @note Implement this to drive a chip this library does not know about, then hand it to
+  NFCLayerA(std::unique_ptr<Adapter>)
+  @warning A chip that keeps a MIFARE Classic cipher session alive has to end it in hlt(),
+  request() or wakeup(). NFCLayerA::deactivate() calls hlt() for a MIFARE Classic compatible PICC,
+  so the layer already gives the adapter that chance
+ */
 struct NFCLayerA::Adapter {
     virtual ~Adapter() = default;
 
+    /*!
+      @brief Maximum FIFO depth in bytes
+      @return Maximum FIFO depth in bytes
+      @note Answers NFCLayerA::maximum_fifo_depth()
+     */
     virtual uint16_t max_fifo_depth() const = 0;
 
+    /*!
+      @brief Send a frame and wait for the answer
+      @param[out] rx Receive buffer
+      @param[in,out] rx_len In: capacity of rx, Out: received length
+      @param tx Transmit buffer
+      @param tx_len Transmit length
+      @param timeout_ms Timeout in milliseconds
+      @return True if an answer came back
+      @note The layer hands over frames without a CRC_A, so the chip has to add it
+      @warning The answer is expected to still carry its CRC_A, and rx_len caps how much of it is
+      kept. Callers that want the CRC pass a buffer large enough for it; callers that do not
+      pass a buffer that ends where the payload does, which drops the CRC on the floor. A chip that
+      strips the CRC itself has to put it back, or ISO-DEP breaks: it takes two bytes off every
+      answer (see isoDEP.hpp rx_crc)
+      @note RATS and S(DESELECT) go out this way, so the chip must not answer them on its own
+     */
     virtual bool transceive(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len,
                             const uint32_t timeout_ms) = 0;
 
+    /*!
+      @brief Look for a PICC that is not halted (REQA)
+      @param[out] atqa ATQA the PICC answered with
+      @return True if a PICC answered
+      @note REQA does not go out through transceive(), and its answer comes back without a CRC_A
+     */
     virtual bool request(uint16_t& atqa) = 0;
-    virtual bool wakeup(uint16_t& atqa)  = 0;
+    /*!
+      @brief Look for a PICC whether or not it is halted (WUPA)
+      @param[out] atqa ATQA the PICC answered with
+      @return True if a PICC answered
+      @note WUPA does not go out through transceive(), and its answer comes back without a CRC_A
+     */
+    virtual bool wakeup(uint16_t& atqa) = 0;
 
-    virtual bool select(m5::nfc::a::PICC& picc)         = 0;
+    /*!
+      @brief Run anticollision and select the PICC it settles on
+      @param[in,out] picc In: the ATQA when the caller already has it, Out: the PICC that was
+      selected, filled in with its ATQA, SAK and UID
+      @return True if a PICC was selected
+      @note The layer asks for the ATS itself when the PICC turns out to be ISO14443-4, so the chip
+      must not send RATS here
+      @warning This is the last place the ATQA can be put into the PICC, and activate() takes the
+      PICC by const reference, so whatever this leaves in picc.atqa is what the rest of the library
+      works with. detect() fills picc.atqa in from request() before calling this, so a chip that
+      rebuilds the PICC here has to carry that value over, one that learns the ATQA here has to
+      write it
+      @note The ATQA is read again after activation to tell MIFARE Plus 2K from 4K, so leaving it
+      at zero misidentifies those cards
+     */
+    virtual bool select(m5::nfc::a::PICC& picc) = 0;
+    /*!
+      @brief Select a PICC by its UID, waking it if it is halted
+      @param picc PICC to select
+      @return True if the PICC was selected
+      @note As with select(), the layer sends RATS itself
+     */
     virtual bool activate(const m5::nfc::a::PICC& picc) = 0;
-    virtual bool hlt()                                  = 0;
+    /*!
+      @brief Put the selected PICC to sleep (HLTA)
+      @return True if successful
+      @note A PICC answers nothing to HLTA, so silence is the expected outcome
+      @note This is where a chip ends a MIFARE Classic cipher session, see the warning on this
+      struct
+     */
+    virtual bool hlt() = 0;
 
-    virtual bool nfca_read_block(uint8_t rx[16], const uint8_t addr)                      = 0;
-    virtual bool nfca_write_block(const uint8_t addr, const uint8_t tx[16])               = 0;
+    /*!
+      @brief Read one 16 byte block
+      @param[out] rx Receive buffer
+      @param addr Block address
+      @return True if successful
+      @note MIFARE Classic and Ultralight both answer READ with 16 bytes
+     */
+    virtual bool nfca_read_block(uint8_t rx[16], const uint8_t addr) = 0;
+    /*!
+      @brief Write one 16 byte block
+      @param addr Block address
+      @param tx Data to write
+      @return True if successful
+     */
+    virtual bool nfca_write_block(const uint8_t addr, const uint8_t tx[16]) = 0;
+    /*!
+      @brief Authenticate a MIFARE Classic sector
+      @param auth_a True to authenticate with key A, false for key B
+      @param picc PICC to authenticate against, needed for its UID
+      @param block Block address in the sector to authenticate
+      @param key Six byte key
+      @return True if the PICC accepted the key
+      @note A chip that runs Crypto1 in hardware keeps the session open until hlt(), request() or
+      wakeup(), see the warning on this struct
+     */
     virtual bool mifare_classic_authenticate(const bool auth_a, const m5::nfc::a::PICC& picc, const uint8_t block,
                                              const m5::nfc::a::mifare::classic::Key& key) = 0;
+    /*!
+      @brief Run a MIFARE Classic value block command
+      @param cmd INCREMENT, DECREMENT, RESTORE or TRANSFER
+      @param block Block address
+      @param arg Operand for INCREMENT and DECREMENT, ignored by RESTORE and TRANSFER
+      @return True if successful
+      @note INCREMENT, DECREMENT and RESTORE only load the internal register; TRANSFER is what
+      writes it back
+     */
     virtual bool mifare_classic_value_block(const m5::nfc::a::Command cmd, const uint8_t block,
-                                            const uint32_t arg = 0)                       = 0;
+                                            const uint32_t arg = 0) = 0;
 };
-///@endcond
 
 }  // namespace nfc
 }  // namespace m5

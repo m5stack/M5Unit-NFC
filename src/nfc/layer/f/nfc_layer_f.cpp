@@ -13,6 +13,7 @@
 #include <inttypes.h>
 #include <M5Utility.hpp>
 #include <algorithm>
+#include <utility>
 #include <esp_random.h>
 
 using namespace m5::nfc;
@@ -23,6 +24,31 @@ namespace {
 
 constexpr uint16_t known_system_code_table[] = {system_code_wildcard, system_code_ndef, system_code_felica_secure_id,
                                                 system_code_shared,   system_code_lite, system_code_felica_plug};
+
+/*
+  How long a card is allowed to take to answer, from the FeliCa card users manual (2.21j, figure
+  2-5 and table 2-5):
+
+    T * [(B + 1) * n + (A + 1)] * 4^E     T = 256 * 16 / fc, about 0.302 ms
+
+  The parameter is one byte of PMm, picked by the command group, and holds A in b7-b5, B in b4-b2
+  and E in b1-b0. n is the count that table calls for: nodes, blocks, or zero for the commands
+  whose answer does not grow with the request. Working in microseconds keeps this in integers.
+  Read caps n at FELICA_MAX_BLOCKS and write never passes more, so their widest case (A=B=7, E=3,
+  n=8) reaches about 1.4 s. The widest case overall is Request Service with A=B=7, E=3 and
+  n=FELICA_MAX_NODES: the spec puts it at 5.104 s, the timeout a poller is required to support,
+  and rounding T up lands this at 5.119 s
+ */
+inline uint32_t max_response_time_ms(const uint8_t param, const uint32_t n)
+{
+    constexpr uint32_t T_US{303};  // 302.06 rounded up, so a long budget is never cut short
+
+    const uint32_t a  = (param >> 5) & 0x07;
+    const uint32_t b  = (param >> 2) & 0x07;
+    const uint32_t e  = param & 0x03;
+    const uint32_t us = T_US * ((b + 1) * n + (a + 1)) * (1U << (2 * e));
+    return (us + 999) / 1000;  // Round up so a sub-millisecond budget never becomes zero
+}
 
 inline bool exists_known_system_code(const uint16_t code)
 {
@@ -61,11 +87,6 @@ void print_block(const uint8_t buf[16], const int16_t block)
     ::puts(tmp);
 }
 
-inline bool is_same_idm_and_pmm(const PICC& a, const PICC& b)
-{
-    return memcmp(a.m, b.m, 16) == 0;
-}
-
 const uint8_t* make_rc(uint8_t rc[16])
 {
     for (uint_fast8_t i = 0; i < 16; ++i) {
@@ -73,11 +94,17 @@ const uint8_t* make_rc(uint8_t rc[16])
     }
     return rc;
 }
-
 }  // namespace
 
 namespace m5 {
 namespace nfc {
+
+NFCLayerF::NFCLayerF(std::unique_ptr<Adapter> adapter) : _impl(std::move(adapter)), _ndef{*this}
+{
+    if (!_impl) {
+        M5_LIB_LOGE("Adapter is null, the layer must not be used");
+    }
+}
 
 NFCLayerF::~NFCLayerF() = default;
 
@@ -97,10 +124,13 @@ bool NFCLayerF::polling(m5::nfc::f::PICC& picc, const uint16_t system_code, cons
 
     uint32_t timeout_ms = TIMEOUT_POLLING * TIMEOUT_POLLING_PICC * timeslot_to_slot(time_slot);
 
-    uint8_t rbuf[18 + ((request_code != RequestCode::None) ? 2 : 0)]{};
-    uint16_t rx_len = sizeof(rbuf);
+    // A variable-length array must not be sized by the request code: it is a GCC extension that
+    // clang rejects outright once an initializer is attached
+    const uint16_t expected_len = 18 + ((request_code != RequestCode::None) ? 2 : 0);
+    uint8_t rbuf[20]{};
+    uint16_t rx_len = expected_len;
     if (!_impl->transceive(rbuf, rx_len, packet, sizeof(packet), timeout_ms)  //
-        || rx_len < sizeof(rbuf) || rbuf[1] != m5::stl::to_underlying(ResponseCode::Polling)) {
+        || rx_len < expected_len || rbuf[1] != m5::stl::to_underlying(ResponseCode::Polling)) {
         if (rx_len) {
             M5_LIB_LOGD("Failed to Polling %u %u %u", rx_len, rbuf[0], rbuf[1]);
         }
@@ -138,6 +168,14 @@ bool NFCLayerF::detect(std::vector<m5::nfc::f::PICC>& piccs, const uint16_t* pri
                        m5::nfc::f::TimeSlot time_slot, const uint32_t timeout_ms)
 {
     constexpr uint32_t FDT{1};
+    // The probes below only ask whether a system is on this card, so one slot is all they need.
+    // polling() scales its timeout by the slot count, so this keeps a probe from waiting sixteen
+    // times as long as it has to. It does not make the answer trustworthy: a second card in the
+    // field that owns a system this one lacks answers alone, and its answer is then read as this
+    // card's format. Nothing can tell that apart from a card answering for its own second system,
+    // because the IDm must not be compared (FeliCa Networks, handling of the IDm, 1.10, 1.3), so
+    // the misreading is accepted and noted on detect()
+    constexpr TimeSlot PROBE_SLOT{TimeSlot::Slot1};
 
     uint8_t slots = timeslot_to_slot(time_slot);
 
@@ -148,7 +186,7 @@ bool NFCLayerF::detect(std::vector<m5::nfc::f::PICC>& piccs, const uint16_t* pri
     const auto start_at = m5::utility::millis();
     uint8_t detected{};
     do {
-        PICC picc1{}, picc2{};
+        PICC picc1{}, probe_answer{};
         Type type{};
         uint8_t format{};
 
@@ -167,6 +205,12 @@ bool NFCLayerF::detect(std::vector<m5::nfc::f::PICC>& piccs, const uint16_t* pri
         M5_LIB_LOGV("Detect %s", picc1.idmAsString().c_str());
 
         _activePICC = picc1;
+
+        // Asking whether a system code is on this card. The answer identifies that system, not the
+        // card, so it is thrown away: picc1 stays the card's identity
+        const auto has_system = [this, &probe_answer](const uint16_t system_code) {
+            return polling(probe_answer, system_code, RequestCode::None, PROBE_SLOT);
+        };
 
         // 2. Check IDm for NFCIP-1 Transport Protocol / DFC
         if (picc1.idm[0] == 0x01 && picc1.idm[1] == 0xFE) {
@@ -187,10 +231,7 @@ bool NFCLayerF::detect(std::vector<m5::nfc::f::PICC>& piccs, const uint16_t* pri
                     M5_LIB_LOGW("Skip %04X (known system code)", code);
                     continue;
                 }
-                if (polling(picc2, code, RequestCode::None, time_slot)) {
-                    if (!is_same_idm_and_pmm(picc1, picc2)) {
-                        continue;
-                    }
+                if (has_system(code)) {
                     format |= format_private;
                 }
             }
@@ -202,46 +243,41 @@ bool NFCLayerF::detect(std::vector<m5::nfc::f::PICC>& piccs, const uint16_t* pri
         }
 
         // 4. Check NDEF
-        if (polling(picc2, system_code_ndef, RequestCode::None, time_slot)) {
-            if (!is_same_idm_and_pmm(picc1, picc2)) {
-                continue;
-            }
+        if (has_system(system_code_ndef)) {
             format |= format_ndef;
         }
         m5::utility::delay(FDT);
 
         // 5. Check shared area
-        if (polling(picc2, system_code_shared, RequestCode::None, time_slot)) {
-            if (!is_same_idm_and_pmm(picc1, picc2)) {
-                continue;
-            }
+        if (has_system(system_code_shared)) {
             format |= format_shared;
         }
         m5::utility::delay(FDT);
 
         // 6. Check Lite/S
-        if (polling(picc2, system_code_lite, RequestCode::None, time_slot)) {
-            if (!is_same_idm_and_pmm(picc1, picc2)) {
-                continue;
-            }
+        if (has_system(system_code_lite)) {
             format |= format_lite;
         }
         m5::utility::delay(FDT);
 
         // 7. Check secure
-        if (polling(picc2, system_code_felica_secure_id, RequestCode::None, time_slot)) {
-            if (!is_same_idm_and_pmm(picc1, picc2)) {
-                continue;
-            }
+        if (has_system(system_code_felica_secure_id)) {
             format |= format_secure;
         }
         m5::utility::delay(FDT);
 
         // Type identification
-        if (polling(picc2, system_code_felica_plug, RequestCode::None, time_slot)) {
-            if (!is_same_idm_and_pmm(picc1, picc2)) {
-                continue;
-            }
+        const bool answers_plug = has_system(system_code_felica_plug);
+
+        // Polling a system code is how a system is switched into (FeliCa card users manual 2.21j,
+        // 4.3), so the probes above have left the card on whichever system answered last.
+        // Everything below addresses picc1, which belongs to the system the wildcard answered
+        // with, so go back to it first. A card that has left the field fails here as well
+        if (!has_system(system_code_wildcard)) {
+            continue;
+        }
+
+        if (answers_plug) {
             type = Type::FeliCaPlug;
         } else {
             // Lite or LiteS?
@@ -316,12 +352,14 @@ bool NFCLayerF::requestService(uint16_t& key_version, const uint16_t node_code)
 
 bool NFCLayerF::requestService(uint16_t key_version[], const uint16_t* node_code, const uint8_t node_num)
 {
-    if (!_activePICC.valid() || !key_version || !node_code || !node_num || _activePICC.type != Type::FeliCaStandard) {
+    if (!_activePICC.valid() || !key_version || !node_code || !node_num || node_num > FELICA_MAX_NODES ||
+        _activePICC.type != Type::FeliCaStandard) {
         return false;
     }
 
     std::vector<uint8_t> packet{};
-    uint32_t timeout_ms = 10;  // TODO
+    // PMm D10 covers Request Service, with n counting the nodes asked about
+    const uint32_t timeout_ms = max_response_time_ms(_activePICC.pmm[2], node_num);
 
     packet.resize(1 + 8 + 1 + (2 * node_num));
 
@@ -372,7 +410,8 @@ bool NFCLayerF::request_response_impl(const m5::nfc::f::PICC& picc, m5::nfc::f::
     }
 
     std::vector<uint8_t> packet{};
-    uint32_t timeout_ms = 10;  // TODO
+    // PMm D11 covers Request Response, whose answer is a fixed size, so n is zero
+    const uint32_t timeout_ms = max_response_time_ms(picc.pmm[3], 0);
 
     packet.resize(1 + 8);
 
@@ -416,7 +455,8 @@ bool NFCLayerF::request_system_code_impl(const m5::nfc::f::PICC& picc, uint16_t 
     code_num = 0;
 
     std::vector<uint8_t> packet{};
-    uint32_t timeout_ms = 10;  // TODO
+    // PMm D11 also covers Request System Code, again a fixed size answer
+    const uint32_t timeout_ms = max_response_time_ms(picc.pmm[3], 0);
 
     packet.resize(1 + 8);
 
@@ -463,7 +503,8 @@ bool NFCLayerF::read_without_encryption_impl(uint8_t* rx, uint16_t& rx_len, cons
 
     std::vector<uint8_t> packet{};
     const uint32_t block_size = get_block_list_size(block_list, block_num);
-    uint32_t timeout_ms       = 50;  // TODO
+    // PMm D13 covers Read Without Encryption, with n counting the blocks asked for
+    const uint32_t timeout_ms = max_response_time_ms(picc.pmm[5], block_num);
 
     packet.resize(1 + 8 + 1 + (2 * service_num) + 1 + block_size);
 
@@ -558,9 +599,9 @@ bool NFCLayerF::readWithMAC16(uint8_t rx[16], const m5::nfc::f::block_t block)
         return false;
     }
 
-    const bool liteS     = (_activePICC.type == Type::FeliCaLiteS);
-    block_t mac_block    = liteS ? lite_s::MAC_A : lite::MAC;
-    block_t block_list[] = {block, mac_block};
+    const bool liteS           = (_activePICC.type == Type::FeliCaLiteS);
+    block_t mac_block          = liteS ? lite_s::MAC_A : lite::MAC;
+    const block_t block_list[] = {block, mac_block};
 
     uint8_t rbuf[16 * 2]{};
     uint16_t rx_len = sizeof(rbuf);
@@ -652,7 +693,8 @@ bool NFCLayerF::write_without_encryption_impl(const m5::nfc::f::PICC& picc, cons
 
     std::vector<uint8_t> packet{};
     const uint32_t block_size = get_block_list_size(block_list, block_num);
-    uint32_t timeout_ms       = 10;  // TODO
+    // PMm D14 covers Write Without Encryption, with n counting the blocks written
+    const uint32_t timeout_ms = max_response_time_ms(picc.pmm[6], block_num);
 
     packet.resize(1 + 8 + 1 + (2 * service_num) + 1 + block_size + tx_len);
 
@@ -737,7 +779,7 @@ bool NFCLayerF::writeWithMAC16(const m5::nfc::f::block_t block, const uint8_t tx
     std::memcpy(wbuf, tx2, 16);
     std::memcpy(wbuf + 16, mac_host, 8);
     std::memcpy(wbuf + 24, wcnt, 4);
-    block_t block_list[2] = {block, mac_block};  // 2nd block must be MAC_A
+    const block_t block_list[2] = {block, mac_block};  // 2nd block must be MAC_A
     return write_without_encryption_impl(_activePICC, block_list, 2, &service_random_read_write, 1, wbuf, sizeof(wbuf));
 }
 
@@ -963,7 +1005,7 @@ bool NFCLayerF::external_authenticate_lite_s(const uint8_t ck[16], const uint16_
     std::memcpy(tx + 16, mac_w, 8);
     std::memcpy(tx + 24, wcnt, 4);
 
-    block_t block_list[2] = {lite_s::STATE, lite_s::MAC_A};  // 2nd block must be MAC_A
+    const block_t block_list[2] = {lite_s::STATE, lite_s::MAC_A};  // 2nd block must be MAC_A
     if (!write_without_encryption_impl(_activePICC, block_list, 2, &service_random_read_write, 1, tx, sizeof(tx))) {
         M5_LIB_LOGE("Failed to write_32");
         return false;
@@ -1001,7 +1043,7 @@ bool NFCLayerF::dump_felica_lite_s()
     for (uint8_t block = 0x90; block < 0x93; ++block) {
         // MAC_A(0x91) cannot be read unless written to RC.
         if (block == lite_s::MAC_A) {
-            printf("[%04X]:MAC_A needs wrtite to RC\n", block);
+            printf("[%04X]:MAC_A needs write to RC\n", block);
             continue;
         }
         ret &= dump_block(block);

@@ -2,7 +2,7 @@ name: Build(arduino-esp32:3.x)
 
 env:
   SKETCH_NAMES_FIND_START: ./examples/UnitUnified
-  REQUIRED_LIBRARIES: M5Unified,M5UnitUnified
+  REQUIRED_LIBRARIES: M5Unified,M5UnitUnified,M5Unit-HUB
 
 on:
   push:
@@ -73,7 +73,7 @@ jobs:
         build-properties:
           - "-DUSING_UNIT_NFC"
 
-        # Reduced from 18 → 10 boards. One representative per chip family + the boards where
+        # One representative per chip family, plus the boards where
         # NFC is actually deployed (NessoN1/Dial for PortA, Cardputer for CapCC1101). Uncomment
         # any line below to widen coverage. m5stack fork-specific boards (atoms3r, papers3,
         # sticks3, nano_h2) are not in the espressif:esp32 FQBN set; see arduino-m5 workflow.
@@ -82,7 +82,9 @@ jobs:
 #          - m5stack_atom           # ESP32 small atom
           - m5stack_atoms3         # ESP32-S3 small atom
 #          - m5stack_capsule        # ESP32-S3 small board
-          - m5stack_cardputer      # ESP32-S3 (CapCC1101 built-in)
+#          - m5stack_cardputer      # ESP32-S3: its UnitNFC (I2C) path is the same build as
+#                                   # m5stack_cores3, and its CapCC1101 (SPI) path is built by
+#                                   # the include entries below.
           - m5stack_core           # ESP32 classic representative
           - m5stack_core2          # ESP32 (touch + IMU + RTC)
 #          - m5stack_coreink        # ESP32 e-ink
@@ -106,12 +108,11 @@ jobs:
 #          - m5stack_unit_cam
 #          - m5stack_unit_cams3
 
-        # Pinned to 3.3.7: 3.3.8 broke Tab5 (ESP32-P4) build because
-        # esp32-hal-spi.c references BOARD_SDMMC_POWER_CHANNEL which is missing in
-        # variants/m5stack_tab5/pins_arduino.h (upstream regression in PR #12079).
-        # Tab5 is also covered by arduino-m5-build-check.yml (m5stack:esp32 fork).
+        # 3.3.8 is the one version to avoid: esp32-hal-spi.c references
+        # BOARD_SDMMC_POWER_CHANNEL, which variants/m5stack_tab5/pins_arduino.h does not define
+        # (upstream regression in PR #12079, fixed in 3.3.9).
         platform-version:
-          - 3.3.7
+          - 3.3.12
 
         platform:
           - esp32
@@ -120,13 +121,25 @@ jobs:
           - esp32
 
         include:
+          # ViaPaHub (UnitNFC behind a PaHub, stepping through every NFC family). Its path has
+          # no family level, so nfc is empty. One board is enough: the hub path is chip-agnostic
+          # (the board-aware I2C choice is made at run time), and the chips are covered by NFCA
+          # Detect.
+          - sketch: ViaPaHub
+            nfc: ''
+            platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+            platform: esp32
+            archi: esp32
+            platform-version: 3.3.12
+            board: m5stack_core
+            build-properties: "-DUSING_UNIT_NFC"
           # NFCB/F/V Detect on m5stack_core (cross design — see nfc: comment above).
           - sketch: Detect
             nfc: NFCB
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: Detect
@@ -134,7 +147,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: Detect
@@ -142,7 +155,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
 
@@ -152,7 +165,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: ValueBlock
@@ -160,7 +173,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: ReadWrite
@@ -168,7 +181,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: NDEF
@@ -176,7 +189,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: Emulation
@@ -184,7 +197,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: PolicyOverride
@@ -192,7 +205,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
 
@@ -202,7 +215,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
 
@@ -212,7 +225,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: NDEF
@@ -220,7 +233,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: Subtract
@@ -228,7 +241,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: ReadWriteMAC
@@ -236,7 +249,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: JapanTransportationICCard
@@ -244,7 +257,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: Emulation
@@ -252,7 +265,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
 
@@ -262,7 +275,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: NDEF
@@ -270,7 +283,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
 
@@ -280,7 +293,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: Detect
@@ -288,7 +301,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: Detect
@@ -296,7 +309,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: Detect
@@ -304,7 +317,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           # CapCC1101 NFCA non-Detect sketches
@@ -313,7 +326,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: ReadWrite
@@ -321,7 +334,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: ValueBlock
@@ -329,7 +342,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: NDEF
@@ -337,7 +350,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: Emulation
@@ -345,7 +358,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           # CapCC1101 NFCB non-Detect sketches
@@ -354,7 +367,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           # CapCC1101 NFCF non-Detect sketches
@@ -363,7 +376,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: NDEF
@@ -371,7 +384,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: Subtract
@@ -379,7 +392,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: ReadWriteMAC
@@ -387,7 +400,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: JapanTransportationICCard
@@ -395,7 +408,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: Emulation
@@ -403,7 +416,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           # CapCC1101 NFCV non-Detect sketches
@@ -412,7 +425,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
           - sketch: NDEF
@@ -420,7 +433,7 @@ jobs:
             platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             platform: esp32
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.12
             board: m5stack_cardputer
             build-properties: "-DUSING_CAP_CC1101"
 

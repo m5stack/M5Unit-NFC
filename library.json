@@ -11,9 +11,10 @@
         "url": "https://github.com/m5stack/M5Unit-NFC.git"
     },
     "dependencies": {
-        "m5stack/M5UnitUnified": ">=0.5.7"
+        "m5stack/M5UnitUnified": ">=0.6.4",
+        "m5stack/M5Utility": ">=0.3.0"
     },
-    "version": "0.1.2",
+    "version": "0.2.0",
     "frameworks": [
         "arduino",
         "espidf"

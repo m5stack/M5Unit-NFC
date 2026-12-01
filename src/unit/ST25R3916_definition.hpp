@@ -208,6 +208,15 @@ constexpr uint8_t CMD_TEST_ACCESS{0xFC};                  // Enable R/W access t
 
 constexpr uint8_t VALID_IDENTIFY_TYPE{0x05};  // 00000101b (ST25R3916/7)
 constexpr uint16_t MAX_FIFO_DEPTH{512};       //!< Maximum FIFO depth
+/*!
+  @brief Default for UnitST25R3916::config_t::i2c_read_chunk, in bytes
+  @details Matches the buffer Arduino's Wire allocates unless the sketch changes it. The macro
+  that holds the real value lives in Wire.h, which these headers do not reach, and TwoWire has
+  no way to read the size back at run time, so the number is spelled out here instead.
+ */
+constexpr uint16_t I2C_READ_CHUNK_DEFAULT{128};
+//! @brief Smallest buffer Arduino's Wire accepts, and so the floor for i2c_read_chunk
+constexpr uint16_t I2C_READ_CHUNK_MIN{32};
 constexpr uint16_t PREFIX_SPACE_B{(uint16_t)command::CMD_REGISTER_SPACEB_ACCESS << 8};
 
 // Operation modes
@@ -403,7 +412,9 @@ constexpr uint8_t en_ac{0x01};
 
 inline bool has_irq32_error(const uint32_t irq32)
 {
-    return irq32 & 0x0000FF00;
+    // The upper nibble of the error register only. Its lower nibble carries the wake-up interrupts
+    // (I_wt / I_wam / I_wph / I_wcap), which report a measurement, not a failure.
+    return irq32 & (regval::I_crc32 | regval::I_par32 | regval::I_err132 | regval::I_err232);
 }
 
 inline bool is_irq32_timeout(const uint32_t irq32)

@@ -47,7 +47,7 @@ m5::unit::UnitNFC unit{};  // I2C
 #pragma message("Choose CapCC1101NFC")
 m5::unit::CapCC1101NFC unit{};  // CapCC1101 (SPI)
 #else
-#error Choose unit please!
+#error Choose ONE: USING_UNIT_NFC / USING_CAP_CC1101
 #endif
 // Answering a command the library does not handle: override receive_callback() and send the answer
 // with transmit(). Everything the override does not know is passed to the base class, which keeps
@@ -218,6 +218,14 @@ constexpr uint16_t color_table[] = {
     TFT_BLACK, TFT_RED, TFT_BLUE, TFT_YELLOW, TFT_GREEN, TFT_MAGENTA};
 constexpr const char* state_table[] = {"-", "O", "I", "R", "A", "H"};
 
+// The badge above shows which state the card emulation sits in, and keeps its own colors. The screen
+// behind it says whether the emulation is up at all: green with the emulated PICC under it, or red
+// with the reason it never started.
+constexpr uint16_t COLOR_EMULATING = TFT_DARKGREEN;
+constexpr uint16_t COLOR_FAILED    = TFT_RED;
+constexpr uint32_t TONE_DONE       = 4000;
+constexpr uint32_t TONE_FAILED     = 300;
+
 }  // namespace
 
 void setup()
@@ -255,19 +263,27 @@ void setup()
 
     //
     lcd.startWrite();
-    lcd.fillScreen(TFT_RED);
+    bool emulating{};
     if (picc.emulate(type, uid, sizeof(uid))) {
         embed_uid(picc_memory, uid);
         memcpy(picc_memory_seen, picc_memory, sizeof(picc_memory));
-        if (emu_a.begin(picc, picc_memory, sizeof(picc_memory))) {
-            lcd.fillScreen(TFT_DARKGREEN);
-            lcd.setCursor(0, 16);
-            const auto& e_picc = emu_a.emulatePICC();
-            M5.Log.printf("Emulation:%s %s ATQA:%04X SAK:%u\n", e_picc.typeAsString().c_str(),
-                          e_picc.uidAsString().c_str(), e_picc.atqa, e_picc.sak);
-            lcd.printf("%s\n%s\nATQA:%04X SAK:%u", e_picc.typeAsString().c_str(), e_picc.uidAsString().c_str(),
-                       e_picc.atqa, e_picc.sak);
-        }
+        emulating = emu_a.begin(picc, picc_memory, sizeof(picc_memory));
+    }
+    if (emulating) {
+        lcd.fillScreen(COLOR_EMULATING);
+        lcd.setCursor(0, 16);
+        const auto& e_picc = emu_a.emulatePICC();
+        M5.Log.printf("Emulation:%s %s ATQA:%04X SAK:%u\n", e_picc.typeAsString().c_str(), e_picc.uidAsString().c_str(),
+                      e_picc.atqa, e_picc.sak);
+        lcd.printf("%s\n%s\nATQA:%04X SAK:%u", e_picc.typeAsString().c_str(), e_picc.uidAsString().c_str(), e_picc.atqa,
+                   e_picc.sak);
+        M5.Speaker.tone(TONE_DONE, 30);
+    } else {
+        lcd.fillScreen(COLOR_FAILED);
+        lcd.setCursor(0, 16);
+        lcd.printf("FAILED: emulate");
+        M5_LOGE("Failed to start the emulation");
+        M5.Speaker.tone(TONE_FAILED, 200);
     }
     lcd.fillRect(0, 0, 32, 16, color_table[0]);
     lcd.drawString(state_table[0], 0, 0);
@@ -305,14 +321,16 @@ void loop()
 #include <esp_timer.h>
 
 #if CONFIG_FREERTOS_UNICORE
+// Single-core SoCs: run loop() back-to-back, but every ~2 s yield a 5 ms slice so the IDLE task
+// runs and feeds the task watchdog (default 5 s).
 static inline void feedIdleTaskPeriodically(void)
 {
     constexpr uint32_t FEED_INTERVAL_MS   = 2000;
     constexpr TickType_t FEED_SLEEP_TICKS = pdMS_TO_TICKS(5);
-    static uint32_t s_next_feed_ms        = 0;
+    static uint32_t s_last_feed_ms        = 0;
     const uint32_t now_ms                 = static_cast<uint32_t>(esp_timer_get_time() / 1000);
-    if (now_ms >= s_next_feed_ms) {
-        s_next_feed_ms = now_ms + FEED_INTERVAL_MS;
+    if (m5::utility::hasElapsed(s_last_feed_ms, FEED_INTERVAL_MS, now_ms)) {
+        s_last_feed_ms = now_ms;
         vTaskDelay(FEED_SLEEP_TICKS);
     }
 }

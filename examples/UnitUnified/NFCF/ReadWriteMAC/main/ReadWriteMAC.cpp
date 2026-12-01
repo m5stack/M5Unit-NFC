@@ -46,16 +46,17 @@ m5::unit::UnitNFC unit{};  // I2C
 #pragma message("Choose CapCC1101NFC")
 m5::unit::CapCC1101NFC unit{};  // CapCC1101 (SPI)
 #else
-#error Choose unit please!
+#error Choose ONE: USING_UNIT_NFC / USING_CAP_CC1101
 #endif
 m5::nfc::NFCLayerF nfc_f{unit};
 
-// The master key used for create CK
-// For the sake of this example, it's written as source code, but it should actually outside externally (SD, Cloud...)
+// The master key used to create CK
+// Embedded in source only for this example. Real applications should keep the key outside the
+// firmware (SD, cloud, ...)
 constexpr uint8_t example_master_key[24] = {0xE3, 0x92, 0xCA, 0xC2, 0xF9, 0x21, 0x3B, 0xF2, 0xC0, 0x4F, 0x65, 0xC4,
                                             0x8E, 0xB6, 0xF6, 0x34, 0x5F, 0x02, 0x36, 0xD6, 0x26, 0xD5, 0x97, 0xA1};
 //  Card key version(Format is free)
-// For the sake of this example, it's written as source code, but it should actually outside externally (SD, Cloud...)
+// Embedded in source only for this example, as with the master key above
 constexpr uint16_t example_ckv{0x0509};
 
 // Enable for custom CK derivation (e.g. HMAC-SHA256); otherwise use make_personalized_card_key_lite_s.
@@ -63,7 +64,10 @@ constexpr uint16_t example_ckv{0x0509};
 // A different method is acceptable if it still produces a unique CK per card.
 // #define USE_CUSTOM_CARD_KEY_DERIVATION
 
+#if defined(USE_CUSTOM_CARD_KEY_DERIVATION)
 // HMAC-SHA256 (custom derivation example)
+// Guarded together with its only caller below, so that turning the define off leaves no unused
+// function behind
 void hmac_sha256(uint8_t out[32], const uint8_t* key, const uint32_t key_len, const uint8_t* input,
                  const uint32_t input_len)
 {
@@ -76,7 +80,6 @@ void hmac_sha256(uint8_t out[32], const uint8_t* key, const uint32_t key_len, co
     mbedtls_md_free(&ctx);
 }
 
-#if defined(USE_CUSTOM_CARD_KEY_DERIVATION)
 /*
   Example of Creating a Card Key from the Master Key
   We are uniquely determining each card's CK from the IDm and master_key.
@@ -176,7 +179,7 @@ bool external_auth()
     return nfc_f.externalAuthenticate(ck, example_ckv);
 }
 
-void access_example()
+bool access_example()
 {
     uint8_t rx[16]{};
     constexpr char data0[] = "0-ABCDEF";
@@ -226,8 +229,8 @@ void access_example()
         // If the first_issuance_procedure_lite_s() has not been executed, an error will occur here.
         // ******************************************************************************
         M5_LOGE("Failed to internal authenticate");
-        lcd.fillScreen(TFT_RED);
-        return;
+
+        return false;
     }
     M5.Log.printf("======== Internal auth OK\n");
 
@@ -282,8 +285,8 @@ void access_example()
     // External auth
     if (!external_auth()) {
         M5_LOGE("Failed to external authenticate");
-        lcd.fillScreen(TFT_RED);
-        return;
+
+        return false;
     }
     M5.Log.printf("======== External auth OK\n");
 
@@ -338,7 +341,7 @@ void access_example()
         M5_LOGE("  NG");
     }
 
-    lcd.fillScreen(0);
+    return true;
 }
 
 bool first_issuance_procedure_lite_s(const PICC& picc, const uint8_t master_key[24], const uint16_t ckv)
@@ -477,6 +480,46 @@ bool first_issuance_procedure_lite_s(const PICC& picc, const uint8_t master_key[
     return false;
 }
 
+// The screen is the only feedback when no serial monitor is attached, so every stage paints it and
+// names itself with the same word the log uses. Black means the round finished, red means it failed.
+// TFT_* are RGB565, so the constants are uint16_t: a uint32_t picks the RGB888 overload of
+// fillScreen() and paints a different color
+constexpr uint16_t COLOR_DETECTED = TFT_DARKGREEN;
+constexpr uint16_t COLOR_READ     = TFT_BLUE;
+constexpr uint16_t COLOR_WRITTEN  = TFT_ORANGE;
+constexpr uint16_t COLOR_DONE     = TFT_BLACK;
+constexpr uint16_t COLOR_FAILED   = TFT_RED;
+constexpr uint32_t TONE_DETECTED  = 2000;
+constexpr uint32_t TONE_DONE      = 4000;
+constexpr uint32_t TONE_FAILED    = 300;
+constexpr uint32_t TONE_NOTICE    = 1000;
+
+void show_stage(const uint16_t color, const char* stage)
+{
+    lcd.fillScreen(color);
+    lcd.setCursor(0, 0);
+    lcd.printf("%s", stage);
+}
+
+void show_failure(const char* reason)
+{
+    show_stage(COLOR_FAILED, reason);
+    M5.Speaker.tone(TONE_FAILED, 200);
+}
+
+void show_result(const bool ok, const char* reason)
+{
+    show_stage(ok ? COLOR_DONE : COLOR_FAILED, ok ? "OK" : reason);
+    M5.Speaker.tone(ok ? TONE_DONE : TONE_FAILED, ok ? 30 : 200);
+}
+
+// A card this example cannot work with is not a failure of anything: it gets the idle color and says
+// so, with a single mid tone that is neither the success nor the failure one
+void show_notice(const char* text)
+{
+    show_stage(COLOR_DONE, text);
+    M5.Speaker.tone(TONE_NOTICE, 50);
+}
 }  // namespace
 
 void setup()
@@ -507,9 +550,7 @@ void setup()
         lcd.setRotation(1);
     }
     lcd.setFont(&fonts::Font0);
-    lcd.fillScreen(0);
-    lcd.setCursor(0, 0);
-    lcd.printf("Please put the PICC and click/hold G0");
+    show_stage(COLOR_DONE, "Please put the PICC and click/hold G0");
     M5.Log.printf("Please put the PICC and click/hold G0\n");
 }
 
@@ -522,31 +563,40 @@ void loop()
     bool held    = M5.BtnA.wasHold();     // For first issuance
 
     if (clicked || held) {
-        lcd.fillRect(0, lcd.fontHeight(), lcd.width(), lcd.height() - lcd.fontHeight());
         PICC picc{};
         if (nfc_f.detect(picc)) {
             M5.Log.printf("%s:%s %s F:%02X DF:%04X\n", picc.idmAsString().c_str(), picc.pmmAsString().c_str(),
                           picc.typeAsString().c_str(), picc.format, picc.dfc_format);
             if (picc.type == Type::FeliCaLiteS) {
                 if (nfc_f.activate(picc)) {
+                    show_stage(COLOR_DETECTED, "PICC");
+                    M5.Speaker.tone(TONE_DETECTED, 30);
                     if (clicked) {
-                        access_example();
+                        show_stage(COLOR_READ, "ACCESS");
+                        show_result(access_example(), "FAILED: access");
                     } else {
-                        if (!first_issuance_procedure_lite_s(picc, example_master_key, example_ckv)) {
+                        show_stage(COLOR_WRITTEN, "ISSUE");
+                        const bool issued = first_issuance_procedure_lite_s(picc, example_master_key, example_ckv);
+                        show_result(issued, "FAILED: first issuance");
+                        if (!issued) {
                             M5_LOGE("Failed to first_issuance_procedure_lite_s");
                         }
                     }
                     nfc_f.deactivate();
+                } else {
+                    show_failure("FAILED: activate");
                 }
             } else {
+                show_notice("Not a FeliCa Lite-S");
                 M5.Log.printf("Not support\n");
             }
-            lcd.setCursor(0, 0);
-            lcd.printf("Please put the PICC and click/hold G0");
-            M5.Log.printf("Please put the PICC and click/hold G0\n");
         } else {
+            show_failure("PICC NOT exists");
             M5.Log.printf("PICC NOT exists\n");
         }
+        // Printed over the color the round ended on, so the result stays readable while waiting
+        lcd.printf("\nPlease put the PICC and click/hold G0");
+        M5.Log.printf("Please put the PICC and click/hold G0\n");
     }
 }
 
@@ -556,14 +606,16 @@ void loop()
 #include <esp_timer.h>
 
 #if CONFIG_FREERTOS_UNICORE
+// Single-core SoCs: run loop() back-to-back, but every ~2 s yield a 5 ms slice so the IDLE task
+// runs and feeds the task watchdog (default 5 s).
 static inline void feedIdleTaskPeriodically(void)
 {
     constexpr uint32_t FEED_INTERVAL_MS   = 2000;
     constexpr TickType_t FEED_SLEEP_TICKS = pdMS_TO_TICKS(5);
-    static uint32_t s_next_feed_ms        = 0;
+    static uint32_t s_last_feed_ms        = 0;
     const uint32_t now_ms                 = static_cast<uint32_t>(esp_timer_get_time() / 1000);
-    if (now_ms >= s_next_feed_ms) {
-        s_next_feed_ms = now_ms + FEED_INTERVAL_MS;
+    if (m5::utility::hasElapsed(s_last_feed_ms, FEED_INTERVAL_MS, now_ms)) {
+        s_last_feed_ms = now_ms;
         vTaskDelay(FEED_SLEEP_TICKS);
     }
 }

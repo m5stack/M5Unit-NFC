@@ -47,6 +47,14 @@ public:
       @param u CapST25R3916 instance
      */
     explicit NFCLayerF(m5::unit::CapST25R3916& u);
+    /*!
+      @brief Constructor with a chip adapter
+      @param adapter Adapter that drives the chip
+      @note Lets a chip this library does not know about be used without editing this header. The
+      layer takes ownership of the adapter
+      @pre adapter must not be null
+     */
+    explicit NFCLayerF(std::unique_ptr<Adapter> adapter);
     virtual ~NFCLayerF();
 
     /*!
@@ -102,6 +110,13 @@ public:
       @param time_slot Maximum number of slots that can be responded
       @param timeout_ms  Polling time budget in milliseconds
       @return True if detected
+      @note time_slot governs the first poll only. Working out a card's format takes one poll per
+      system code, and those always ask for a single slot
+      @warning With more than one PICC in the field, a format could in principle be read from the
+      wrong one: a PICC that owns a system code the reported one lacks answers that poll by itself,
+      and its answer cannot be told from a PICC answering for its own second system. Measured on
+      2026-11-11 with a Suica and a FeliCa Lite-S held together, every answer still landed on the
+      PICC it belonged to, so this is a possibility rather than something seen
       @warning Misclassification may occur depending on the distance between the reader and the PICC
      */
     inline bool detect(std::vector<m5::nfc::f::PICC>& piccs,
@@ -117,6 +132,13 @@ public:
       @param timeout_ms  Polling time budget in milliseconds
       @return True if detected
       @note If a private code is specified, PICC that does not meet the conditions will not be detected
+      @note time_slot governs the first poll only. Working out a card's format takes one poll per
+      system code, and those always ask for a single slot
+      @warning With more than one PICC in the field, a format could in principle be read from the
+      wrong one: a PICC that owns a system code the reported one lacks answers that poll by itself,
+      and its answer cannot be told from a PICC answering for its own second system. Measured on
+      2026-11-11 with a Suica and a FeliCa Lite-S held together, every answer still landed on the
+      PICC it belonged to, so this is a possibility rather than something seen
       @warning Misclassification may occur depending on the distance between the reader and the PICC
      */
     inline bool detect(std::vector<m5::nfc::f::PICC>& piccs, const uint16_t private_code,
@@ -134,6 +156,13 @@ public:
       @return True if detected
       @note If a private code is specified, PICC that does not meet the conditions will not be detected
       @note private codes are OR matching
+      @note time_slot governs the first poll only. Working out a card's format takes one poll per
+      system code, and those always ask for a single slot
+      @warning With more than one PICC in the field, a format could in principle be read from the
+      wrong one: a PICC that owns a system code the reported one lacks answers that poll by itself,
+      and its answer cannot be told from a PICC answering for its own second system. Measured on
+      2026-11-11 with a Suica and a FeliCa Lite-S held together, every answer still landed on the
+      PICC it belonged to, so this is a possibility rather than something seen
       @warning Misclassification may occur depending on the distance between the reader and the PICC
      */
     bool detect(std::vector<m5::nfc::f::PICC>& piccs, const uint16_t* private_code, const uint8_t pc_size,
@@ -179,8 +208,10 @@ public:
       @brief Request service
       @param[out] key_version Key version array (at least node_num)
       @param node_code Node code array
-      @param node_num Number of node_code
+      @param node_num Number of node_code (1 to FELICA_MAX_NODES)
       @return True if successful
+      @pre node_num must not exceed FELICA_MAX_NODES; a larger count is rejected without
+      communicating, because its response time would outrun what a poller has to support
       @warning FeliCa Standard only
      */
     bool requestService(uint16_t key_version[], const uint16_t* node_code, const uint8_t node_num);
@@ -248,9 +279,9 @@ public:
 
     /*!
       @brief Read any bytes from user area
-      @details Continue reading only the user area from the first block of the user area until rx_len is satisfied
+      @details Continue reading only the user area from sblock until rx_len is satisfied
       @param[out] rx Buffer
-      @param[in/out] rx_len in:buffer size, out:actual read size
+      @param[in,out] rx_len in:buffer size, out:actual read size
       @param sblock Block to start reading
       @return True if successful
       @warning rx in 16-byte units
@@ -260,8 +291,8 @@ public:
     /*!
       @brief Read the specified block list and service codes
       @param[out] rx Buffer (At least 16 * block_num)
-      @param[in/out] rx_len in:buffer size, out:actual read size
-      @param block Target block array
+      @param[in,out] rx_len in:buffer size, out:actual read size
+      @param block_list Target block array
       @param block_num Number of block
       @param service_code Service code array
       @param service_num Number of service code
@@ -287,7 +318,7 @@ public:
     bool write16(const m5::nfc::f::block_t block, const uint8_t tx[16], const uint16_t tx_len);
     /*!
       @brief Write any bytes to user area
-      @details Continue writing only the user area from the first block of the user area until tx_len is satisfied
+      @details Continue writing only the user area from sblock until tx_len is satisfied
       @param sblock Block to start writing
       @param tx Buffer
       @param tx_len Buffer size
@@ -335,7 +366,7 @@ public:
       @param[out] rx Output buffer
       @param block Target block
       @return True if successful
-      @pre internalAuthentication
+      @pre internalAuthenticate()
      */
     bool readWithMAC16(uint8_t rx[16], const m5::nfc::f::block_t block);
 
@@ -452,16 +483,40 @@ private:
     bool _authenticated{};
 };
 
-///@cond
-// Impl for units
+/*!
+  @struct NFCLayerF::Adapter
+  @brief Chip interface for NFC-F
+  @note Implement this to drive a chip this library does not know about, then hand it to
+  NFCLayerF(std::unique_ptr<Adapter>). Polling is built by the layer and sent through transceive(),
+  so no polling entry point is needed here
+ */
 struct NFCLayerF::Adapter {
     virtual ~Adapter() = default;
 
-    virtual uint16_t max_fifo_depth() const            = 0;
+    /*!
+      @brief Maximum FIFO depth in bytes
+      @return Maximum FIFO depth in bytes
+      @note Answers NFCLayerF::maximum_fifo_depth()
+     */
+    virtual uint16_t max_fifo_depth() const = 0;
+    /*!
+      @brief Send a frame and wait for the answer
+      @param[out] rx Receive buffer
+      @param[in,out] rx_len In: capacity of rx, Out: received length
+      @param tx Transmit buffer
+      @param tx_len Transmit length
+      @param timeout_ms Timeout in milliseconds
+      @return True if an answer came back
+      @note The layer hands over frames without a CRC, so the chip has to add it
+      @note An answer may come back with or without its CRC: every NFC-F check is a lower bound on
+      the length, and a CRC left on is cut away by rx_len, because the layer passes the payload
+      size as rx_len
+      @warning Leave the CRC on: NFC-A and NFC-B require it, so one adapter can serve all three
+      layers
+     */
     virtual bool transceive(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len,
                             const uint32_t timeout_ms) = 0;
 };
-///@endcond
 
 }  // namespace nfc
 }  // namespace m5

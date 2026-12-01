@@ -114,7 +114,7 @@ void IRAM_ATTR UnitST25R3916::on_irq(void* arg)
     /*
     uint32_t v{};
     (void)u->readInterrupts(v);
-    u->_stored_irq |= v;
+    u->_stored_irq = u->_stored_irq | v;
     */
 }
 
@@ -175,6 +175,8 @@ bool UnitST25R3916::begin()
     // Defensive reset: stop any leftover activities (RF field, transmit, receive) from
     // a prior sketch when the chip is not power-cycled (e.g., USB upload between examples).
     // Without this, enable_osc() may fail because residual chip state interferes with the oscillator startup.
+    // Both results are deliberately ignored: a chip still holding leftover state may refuse them, and
+    // enable_osc() below is what actually reports that the reset did not take.
     writeDirectCommand(CMD_STOP_ALL_ACTIVITIES);
     modify_bit_register8(REG_OPERATION_CONTROL, 0x00, tx_en | rx_en);
     m5::utility::delay(2);
@@ -217,38 +219,35 @@ bool UnitST25R3916::begin()
         return false;
     }
 
-    //
-#if 0
-    // MRT/SQT
-    if (!write_mask_receiver_timer(0) || !write_squelch_timer(0)) {
-        M5_LIB_LOGE("Failed to MRT/SQT");
+    // AAT
+    if (!modify_bit_register8(REG_IO_CONFIGURATION_1, 0x07, 0x07) ||  // MCU_CLK disabled, no LF clock on MCU_CLK
+        !writeResistiveAMModulation(0x80) ||                          // Use minimum non-overlap
+        !set_bit_register8(REG_IO_CONFIGURATION_2, aat_en) ||         // Enable AAT D/A
+        !writeResistiveAMModulation(0x00)) {                          // Use normal non-overlap
+        M5_LIB_LOGE("Failed to configure the AAT");
         return false;
     }
-    uint8_t mrt{}, sqt{};
-    readMaskReceiveTimer(mrt);
-    readSquelchTimer(sqt);
-    M5_LIB_LOGE("====== MRT:%02X SQT:%02X", mrt, sqt);
-#endif
 
-    //
-    modify_bit_register8(REG_IO_CONFIGURATION_1, 0x07, 0x07);  // MCU_CLK disabled,No LF clock on MCU_CLK
-    writeResistiveAMModulation(0x80);                          // Use minimum non-overlap
-    set_bit_register8(REG_IO_CONFIGURATION_2, aat_en);         // Enable AAT D/A
-    writeResistiveAMModulation(0x00);                          // Use normal non-overlap
-
-    writeExternalFieldDetectorActivationThreshold(0x10 | 0x03);  // trg=0x1 (105), rfe=0x3 (205)
-    writeExternalFieldDetectorDeactivationThreshold(0x02);       // trg=0x0 (75), rfe=0x2 (150)
+    if (!writeExternalFieldDetectorActivationThreshold(0x10 | 0x03) ||  // trg=0x1 (105), rfe=0x3 (205)
+        !writeExternalFieldDetectorDeactivationThreshold(0x02)) {       // trg=0x0 (75), rfe=0x2 (150)
+        M5_LIB_LOGE("Failed to configure the external field detector");
+        return false;
+    }
 
     // clear_register_bit8(REG_AUXILIARY_MODULATION_SETTING, 0x20);   // External load modulation disabled
-    modify_bit_register8(REG_NFCIP_1_PASSIVE_TARGET_DEFINITION, 0x05 << 4, 0xF0);  // FDT
-    writePassiveTargetModulation(0x5F);                                            // ptm 17.1, pt HighZ
-    writeEMDSuppressionConfiguration(0x40);  // start on the first four bits of the frame
-    writeAntennaTuningControl1(0x82);
-    writeAntennaTuningControl2(0x82);
+    if (!modify_bit_register8(REG_NFCIP_1_PASSIVE_TARGET_DEFINITION, 0x05 << 4, 0xF0) ||  // FDT
+        !writePassiveTargetModulation(0x5F) ||                                            // ptm 17.1, pt HighZ
+        !writeEMDSuppressionConfiguration(0x40) ||  // start on the first four bits of the frame
+        !writeAntennaTuningControl1(0x82) || !writeAntennaTuningControl2(0x82)) {
+        M5_LIB_LOGE("Failed to configure the passive target and antenna");
+        return false;
+    }
 
-    //
-    set_bit_register8(REG_OPERATION_CONTROL, 0x03);  // 11: Enable external field detector automatically
-    writeDirectCommand(CMD_CLEAR_FIFO);
+    if (!set_bit_register8(REG_OPERATION_CONTROL, 0x03) ||  // 11: Enable external field detector automatically
+        !writeDirectCommand(CMD_CLEAR_FIFO)) {
+        M5_LIB_LOGE("Failed to enable the external field detector");
+        return false;
+    }
 
     // 4) The internal voltage regulators have to be configuration
     // It is recommended to use direct command Adjust regulators to improve the system PSRR.
@@ -261,7 +260,10 @@ bool UnitST25R3916::begin()
         M5_LIB_LOGE("Failed to enable_osc");
         return false;
     }
-    writeMaskInterrupts(0);
+    if (!writeMaskInterrupts(0)) {
+        M5_LIB_LOGE("Failed to unmask the interrupts");
+        return false;
+    }
 
     if (!writeDirectCommand(CMD_ADJUST_REGULATORS)) {
         M5_LIB_LOGE("Failed to CMD_ADJUST_REGULATORS");
@@ -278,13 +280,26 @@ bool UnitST25R3916::begin()
     return !_cfg.emulation ? configureNFCMode(_cfg.mode) : configureEmulationMode(_cfg.mode);
 }
 
-void UnitST25R3916::update(const bool /*force*/)
+void UnitST25R3916::update(const bool force)
 {
-    // For I2C
-    if (!_using_irq) {
-        uint32_t v{};
-        (void)readInterrupts(v);
+    // Only needed without an IRQ pin. The chip holds each interrupt bit until it is read, and
+    // wait_for_interrupt() reads them itself, so throttling this poll delays when the stored
+    // interrupts catch up but never loses one. readInterrupts() costs three I2C transactions, which
+    // is what makes the throttle worth having: a loop that returns quickly can reach well over a
+    // thousand calls a second.
+    if (_using_irq) {
+        return;
+    }
+    if (!force && _cfg.update_interval_ms && !m5::utility::hasElapsed(_latest_update, _cfg.update_interval_ms)) {
+        return;
+    }
+    _latest_update = m5::utility::millis();
+
+    uint32_t v{};
+    if (readInterrupts(v)) {
         _stored_irq = _stored_irq | (v & _enabled_irq);
+    } else {
+        ++_update_failed;
     }
 }
 
@@ -324,7 +339,7 @@ bool UnitST25R3916::configureNFCMode(const m5::nfc::NFC mode)
     */
     if (ok) {
         M5_LIB_LOGV("Change NFC mode to %u", mode);
-        _nfcMode = mode;
+        _nfc_mode = mode;
     }
     return ok;
 }
@@ -353,7 +368,7 @@ bool UnitST25R3916::configureEmulationMode(const m5::nfc::NFC mode)
     }
     if (ok) {
         M5_LIB_LOGV("Change emulation mode to %u", mode);
-        _nfcMode = mode;
+        _nfc_mode = mode;
     }
     return ok;
 }
@@ -373,8 +388,10 @@ bool UnitST25R3916::nfc_initial_field_on()
     m5::utility::delay(5);
     return modify_bit_register8(REG_OPERATION_CONTROL, tx_en | rx_en, 0x00);
 
+// Kept for reference: the manual collision-avoidance path, which drives field detection through
+// en_fd_manual_ca instead of letting the chip run automatic CA. The automatic path above works on
+// every board tested so far.
 #if 0
-    
     if (!writeNFCFieldOnGuardTimer(0x00)) {
         return false;
     }
@@ -490,8 +507,21 @@ uint32_t UnitST25R3916::readFIFO(uint16_t& actual, uint8_t* buf, const uint16_t 
             return false;
         }
         TRANSACTION_GUARD();
-        if (!readRegister(OP_READ_FIFO, buf, readSz, 0, false)) {
-            return false;
+        // The FIFO read pointer advances as it is read and is reset only at the start of a reception
+        // (I_rxs), at power-up and by Set Default / Clear FIFO, so a long read can be taken in pieces
+        // that carry on where the previous one stopped. Each piece has to stay within what a single
+        // transaction can bring back: Arduino's Wire reads at most as many bytes as its buffer holds,
+        // and a core before 3.3.11 writes past that buffer rather than refusing the read. SPI has no
+        // such limit and reads the whole lot in one go.
+        const uint16_t chunk = (adapter()->type() == Adapter::Type::I2C)
+                                   ? std::max<uint16_t>(I2C_READ_CHUNK_MIN, _cfg.i2c_read_chunk)
+                                   : readSz;
+        for (uint16_t done = 0; done < readSz;) {
+            const uint16_t len = std::min<uint16_t>(chunk, static_cast<uint16_t>(readSz - done));
+            if (!readRegister(OP_READ_FIFO, buf + done, len, 0, false)) {
+                return false;
+            }
+            done = static_cast<uint16_t>(done + len);
         }
         actual = readSz;
         return ((uint16_t)bits << 16) | bytes;
@@ -620,27 +650,6 @@ bool UnitST25R3916::write_register32(const uint16_t reg, const uint32_t v)
     return writeRegister32BE(to_write_reg(reg), v, true /*I2C, SPI not used*/);
 }
 
-#if 0
-uint32_t UnitST25R3916::wait_for_interrupt(const uint32_t irq, const uint32_t timeout_ms)
-{
-    const auto start_at = m5::utility::millis();
-    uint32_t flags{};
-    do {
-        if (!_using_irq || _interrupt_occurred) {
-            _interrupt_occurred = false;
-            uint32_t v{};
-            if (readInterrupts(v)) {
-                flags |= v;
-            }
-        }
-        if (flags & irq) {
-            return flags;
-        }
-        std::this_thread::yield();
-    } while (!m5::utility::hasElapsed(start_at, timeout_ms));
-    return flags | I_nre32;  // Timeout
-}
-#else
 uint32_t UnitST25R3916::wait_for_interrupt(const uint32_t bits, const uint32_t timeout_ms)
 {
     const auto start_at = m5::utility::millis();
@@ -659,39 +668,63 @@ uint32_t UnitST25R3916::wait_for_interrupt(const uint32_t bits, const uint32_t t
         }
         std::this_thread::yield();
     } while (!m5::utility::hasElapsed(start_at, timeout_ms));
-    return _stored_irq | I_nre32;  // Timeout
+    // Report only the timeout. Reaching here means none of the requested bits were set, and handing
+    // back the rest of _stored_irq instead would let a caller act on a bit it never asked for -- how
+    // enable_osc() passed its wait for years while asking for the wrong one.
+    return I_nre32;  // Timeout
 }
-#endif
 
 bool UnitST25R3916::wait_for_FIFO(const uint32_t timeout_ms, const uint16_t required_size)
 {
-    auto irq               = wait_for_interrupt(I_rxe32, timeout_ms);
+    // These three are the errors that can make a frame unusable. I_par is left out because the
+    // anticollision and MIFARE Classic paths turn parity off on purpose (no_tx_par). The wake-up bits
+    // that share the same register (I_wt / I_wam / I_wph / I_wcap) are not errors.
+    constexpr uint32_t frame_error32 = I_crc32 | I_err132 | I_err232;
+
+    // I_rxs only says the reception started, and it always arrives before I_rxe. Asking for it here
+    // would end the wait at the start of the frame and hand the caller a FIFO holding just its first
+    // bytes, so the wait is for the end alone. I_rxs is read out of the stored interrupts below, only
+    // to decide whether the FIFO fallback is worth trying.
+    auto irq               = wait_for_interrupt(I_rxe32 | frame_error32, timeout_ms);
     const uint16_t reqSize = required_size ? required_size : 1;
 
+    // An error bit that arrives together with the end of reception does not mean the frame is lost:
+    // the MIFARE Classic authentication turns the receive CRC off (no_crc_rx), the chip cannot check
+    // a CRC it was told to ignore, and it raises I_crc with I_rxe while the frame itself is intact
+    // (measured on an ESP32 + ST25R3916: irq 10008000 on every authentication, and the block that
+    // follows reads and writes back correctly). Only an error without I_rxe ends the wait.
+    if ((irq & frame_error32) && !is_irq32_rxe(irq)) {
+        M5_LIB_LOGD("Frame error: %08X", irq);
+        return false;
+    }
     if (is_irq32_rxe(irq)) {
         // M5_LIB_LOGE(" rxe OK IRQ:%08X", irq);
         return true;
     }
     // M5_LIB_LOGE("IRQ:%08X %u", irq, timeout_ms);
 
-    // Check the FIFO size in case I_rxe doesn't arrive
-    if (is_irq32_rxs(irq)) {
+    // The reception started but its end never arrived, so fall back to watching the FIFO fill up.
+    // wait_for_interrupt() hands back only the bits it was asked for, so I_rxs is still sitting in
+    // _stored_irq. Take it from there and consume it, so a later wait does not act on a stale start.
+    if (is_irq32_rxs(_stored_irq)) {
+        _stored_irq         = _stored_irq & ~I_rxs32;
         const auto start_at = m5::utility::millis();
         uint16_t bytes{};
         uint8_t bits{};
+        bool filled = false;
         do {
-            if (readFIFOSize(bytes, bits) && bytes >= reqSize) {
+            filled = readFIFOSize(bytes, bits) && bytes >= reqSize;
+            if (filled) {
                 break;
             }
             std::this_thread::yield();
         } while (!m5::utility::hasElapsed(start_at, timeout_ms));
         // M5_LIB_LOGE("    FIFO:%u,%u/%u", bytes, bits, required_size);
-        return readFIFOSize(bytes, bits) && bytes >= reqSize;
+        return filled;
     }
 
-    if (has_irq32_error(irq)) {
-        M5_LIB_LOGE("Error: %08X", irq);
-    }
+    // Nothing else can be here: every bit this function asks for is handled above, and a timeout now
+    // reports only I_nre.
     return false;
 }
 

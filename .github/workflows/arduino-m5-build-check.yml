@@ -2,7 +2,7 @@ name: Build(arduino-m5stack)
 
 env:
   SKETCH_NAMES_FIND_START: ./examples/UnitUnified
-  REQUIRED_LIBRARIES: M5Unified,M5UnitUnified
+  REQUIRED_LIBRARIES: M5Unified,M5UnitUnified,M5Unit-HUB
 
 on:
   push:
@@ -73,7 +73,7 @@ jobs:
         build-properties:
           - "-DUSING_UNIT_NFC"
 
-        # Reduced from 23 → 11 boards. One representative per chip family + the boards where
+        # One representative per chip family, plus the boards where
         # NFC is actually deployed in the field (NessoN1/Dial for PortA, Cardputer for CapCC1101).
         # Uncomment any line below to widen coverage.
         board:
@@ -82,7 +82,9 @@ jobs:
           - m5stack_atoms3         # ESP32-S3 small atom
 #          - m5stack_atoms3r        # ESP32-S3 (= atoms3 + IMU)
 #          - m5stack_capsule        # ESP32-S3 small board
-          - m5stack_cardputer      # ESP32-S3 (CapCC1101 built-in)
+#          - m5stack_cardputer      # ESP32-S3: its UnitNFC (I2C) path is the same build as
+#                                   # m5stack_cores3, and its CapCC1101 (SPI) path is built by
+#                                   # the include entries below.
           - m5stack_core           # ESP32 classic representative
           - m5stack_core2          # ESP32 (touch + IMU + RTC)
 #          - m5stack_coreink        # ESP32 e-ink
@@ -107,13 +109,14 @@ jobs:
 #          - m5stack_sticks3        # ESP32-S3 (similar to cores3)
           - m5stack_tab5           # ESP32-P4 (Tab5)
 #          - m5stack_timer_cam
+          - m5stack_toughc5        # ESP32-C5 (only m5stack:esp32 carries this FQBN)
 #          - m5stack_tough
 #          - m5stack_unit_c6l
 #          - m5stack_unit_cam
 #          - m5stack_unit_cams3
 
         platform-version:
-          - 3.3.7
+          - 3.3.10
 
         platform:
           - m5stack
@@ -121,18 +124,26 @@ jobs:
         archi:
           - esp32
 
-        exclude:
-          - board: m5stack_cardputer
-            build-properties: "-DUSING_UNIT_NFC"
-
         include:
+          # ViaPaHub (UnitNFC behind a PaHub, stepping through every NFC family). Its path has
+          # no family level, so nfc is empty. One board is enough: the hub path is chip-agnostic
+          # (the board-aware I2C choice is made at run time), and the chips are covered by NFCA
+          # Detect.
+          - sketch: ViaPaHub
+            nfc: ''
+            platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
+            platform: m5stack
+            archi: esp32
+            platform-version: 3.3.10
+            board: m5stack_core
+            build-properties: "-DUSING_UNIT_NFC"
           # NFCB/F/V Detect on m5stack_core (cross design — see nfc: comment above).
           - sketch: Detect
             nfc: NFCB
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: Detect
@@ -140,7 +151,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: Detect
@@ -148,7 +159,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
 
@@ -158,7 +169,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: ValueBlock
@@ -166,7 +177,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: ReadWrite
@@ -174,7 +185,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: NDEF
@@ -182,7 +193,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: Emulation
@@ -190,7 +201,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: PolicyOverride
@@ -198,7 +209,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
 
@@ -208,7 +219,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
 
@@ -218,7 +229,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: NDEF
@@ -226,7 +237,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: Subtract
@@ -234,7 +245,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: ReadWriteMAC
@@ -242,7 +253,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: JapanTransportationICCard
@@ -250,7 +261,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: Emulation
@@ -258,7 +269,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
 
@@ -268,7 +279,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
           - sketch: NDEF
@@ -276,7 +287,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
             board: m5stack_core
             build-properties: "-DUSING_UNIT_NFC"
 
@@ -288,7 +299,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: Detect
             nfc: NFCB
             board: m5stack_cardputer
@@ -296,7 +307,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: Detect
             nfc: NFCF
             board: m5stack_cardputer
@@ -304,7 +315,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: Detect
             nfc: NFCV
             board: m5stack_cardputer
@@ -312,7 +323,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           # CapCC1101 NFCA non-Detect sketches
           - sketch: Dump
             nfc: NFCA
@@ -321,7 +332,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: ReadWrite
             nfc: NFCA
             board: m5stack_cardputer
@@ -329,7 +340,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: ValueBlock
             nfc: NFCA
             board: m5stack_cardputer
@@ -337,7 +348,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: NDEF
             nfc: NFCA
             board: m5stack_cardputer
@@ -345,7 +356,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: Emulation
             nfc: NFCA
             board: m5stack_cardputer
@@ -353,7 +364,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           # CapCC1101 NFCB non-Detect sketches
           - sketch: JapanIDCard
             nfc: NFCB
@@ -362,7 +373,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           # CapCC1101 NFCF non-Detect sketches
           - sketch: Dump
             nfc: NFCF
@@ -371,7 +382,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: NDEF
             nfc: NFCF
             board: m5stack_cardputer
@@ -379,7 +390,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: Subtract
             nfc: NFCF
             board: m5stack_cardputer
@@ -387,7 +398,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: ReadWriteMAC
             nfc: NFCF
             board: m5stack_cardputer
@@ -395,7 +406,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: JapanTransportationICCard
             nfc: NFCF
             board: m5stack_cardputer
@@ -403,7 +414,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: Emulation
             nfc: NFCF
             board: m5stack_cardputer
@@ -411,7 +422,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           # CapCC1101 NFCV non-Detect sketches
           - sketch: Dump
             nfc: NFCV
@@ -420,7 +431,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
           - sketch: NDEF
             nfc: NFCV
             board: m5stack_cardputer
@@ -428,7 +439,7 @@ jobs:
             platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             platform: m5stack
             archi: esp32
-            platform-version: 3.3.7
+            platform-version: 3.3.10
 
     steps:
       - name: Checkout

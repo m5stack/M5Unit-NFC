@@ -46,6 +46,14 @@ public:
       @param u CapST25R3916 instance
      */
     explicit NFCLayerV(m5::unit::CapST25R3916& u);
+    /*!
+      @brief Constructor with a chip adapter
+      @param adapter Adapter that drives the chip
+      @note Lets a chip this library does not know about be used without editing this header. The
+      layer takes ownership of the adapter
+      @pre adapter must not be null
+     */
+    explicit NFCLayerV(std::unique_ptr<Adapter> adapter);
     virtual ~NFCLayerV();
 
     /*!
@@ -164,16 +172,16 @@ public:
     bool writeBlock(const uint16_t block, const uint8_t* tx, const uint8_t tx_len);
     /*!
       @brief Read any bytes from user area
-      @details Continue reading only the user area from the first block of the user area until rx_len is satisfied
+      @details Continue reading only the user area from sblock until rx_len is satisfied
       @param rx Buffer
-      @param[in/out] rx_len in:buffer size, out:actual read size
+      @param[in,out] rx_len in:buffer size, out:actual read size
       @param sblock Reading start block
       @return True if successful
      */
     virtual bool read(uint8_t* rx, uint16_t& rx_len, const uint16_t sblock) override;
     /*!
       @brief Write any bytes to user area
-      @details Continue writing only the user area from the first block of the user area until tx_len is satisfied
+      @details Continue writing only the user area from sblock until tx_len is satisfied
       @param sblock Writing start block
       @param tx Buffer
       @param tx_len buffer size
@@ -291,19 +299,57 @@ private:
     m5::nfc::v::ModulationMode _modulation{m5::nfc::v::ModulationMode::OneOf4};
 };
 
-///@cond
-// Impl for units
+/*!
+  @struct NFCLayerV::Adapter
+  @brief Chip interface for NFC-V
+  @note Implement this to drive a chip this library does not know about, then hand it to
+  NFCLayerV(std::unique_ptr<Adapter>)
+ */
 struct NFCLayerV::Adapter {
-    virtual ~Adapter()                      = default;
+    virtual ~Adapter() = default;
+
+    /*!
+      @brief Maximum FIFO depth in bytes
+      @return Maximum FIFO depth in bytes
+      @note Answers NFCLayerV::maximum_fifo_depth()
+     */
     virtual uint16_t max_fifo_depth() const = 0;
 
+    /*!
+      @brief Send a frame and wait for the answer
+      @param[out] rx Receive buffer
+      @param[in,out] rx_len In: capacity of rx, Out: received length
+      @param tx Transmit buffer
+      @param tx_len Transmit length
+      @param timeout_ms Timeout in milliseconds
+      @param mode Modulation mode to send and listen with
+      @return True if an answer came back
+      @note The layer hands over frames without a CRC and expects the answer without one, so the
+      chip has to add and strip it
+      @note NFC-V is the one family where the CRC really is taken off before the answer comes back.
+      NFC-A, NFC-B and NFC-F all leave it on and let rx_len cut it away
+     */
     virtual bool transceive(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len,
                             const uint32_t timeout_ms, const m5::nfc::v::ModulationMode mode) = 0;
+    /*!
+      @brief Send a frame without waiting for an answer
+      @param tx Transmit buffer
+      @param tx_len Transmit length
+      @param timeout_ms Timeout in milliseconds
+      @param mode Modulation mode to send with
+      @return True if the frame went out
+     */
     virtual bool transmit(const uint8_t* tx, const uint16_t tx_len, const uint32_t timeout_ms,
-                          const m5::nfc::v::ModulationMode mode)                              = 0;
-    virtual bool receive(uint8_t* rx, uint16_t& rx_len, const uint32_t timeout_ms)            = 0;
+                          const m5::nfc::v::ModulationMode mode) = 0;
+    /*!
+      @brief Receive a frame that was not asked for by transceive()
+      @param[out] rx Receive buffer
+      @param[in,out] rx_len In: capacity of rx, Out: received length
+      @param timeout_ms Timeout in milliseconds
+      @return True if a frame came in
+     */
+    virtual bool receive(uint8_t* rx, uint16_t& rx_len, const uint32_t timeout_ms) = 0;
 };
-///@endcond
 
 }  // namespace nfc
 }  // namespace m5

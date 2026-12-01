@@ -165,10 +165,17 @@ struct Attribute {
  */
 class Record {
 public:
+    /*!
+      @brief Constructor
+      @details Takes TNF::Wellknown, the format an NFC Forum record carries
+     */
     Record() noexcept : Record(TNF::Wellknown)
     {
     }
-
+    /*!
+      @brief Constructor
+      @param tnf Type Name Format of the record
+     */
     explicit Record(const TNF tnf) noexcept
     {
         _attr.tnf(tnf);
@@ -232,7 +239,7 @@ public:
     | WLCFOD           | WLC JiFOD               | Wireless Charging                         |
     | WLCINF           | WLC Poll Information    | Wireless Charging                         |
 
-    If TNF is TNF::Media, type is MIME type string e.g. "text/plain" , "image/png"...
+    If TNF is TNF::MIMEMedia, type is MIME type string e.g. "text/plain" , "image/png"...
     */
     ///@name Type
     ///@{
@@ -304,7 +311,8 @@ public:
     ///@{
     /*!
       @brief Obtain the payload as a string
-      @return Payload interpreted as a string
+      @return Payload read as text. A well-known Text record drops the language code and a URI record
+      expands its protocol byte; every other TNF answers with the record type instead of the payload
      */
     std::string payloadAsString() const;
 

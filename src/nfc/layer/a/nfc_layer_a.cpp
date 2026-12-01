@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <esp_random.h>
 #include <cstring>
+#include <utility>
 
 using namespace m5::nfc;
 using namespace m5::nfc::a;
@@ -28,6 +29,11 @@ using namespace m5::nfc::a::mifare::desfire;
 using namespace m5::nfc::ndef;
 
 namespace {
+// A PICC taken out of the field answers nothing, and then every block of the dump costs the whole
+// per-block timeout: an ST25DV 8K holds 2048 of them, which is more than half a minute of waiting
+// before the dump admits it failed. Giving up after a few unanswered blocks in a row keeps that to a
+// fraction of a second. A PICC that is still there answers, so it never reaches the limit
+constexpr uint16_t DUMP_UNANSWERED_LIMIT{8};
 
 using m5::nfc::crypto::aes_cbc_crypt;
 
@@ -151,7 +157,9 @@ bool mifare_plus_calculate_mac(const uint8_t kmac[16], const uint8_t ti[4], cons
             macdata[7] = block;
             macdata[8] = 0x00;
             macdata[9] = count;
-            memcpy(&macdata[10], &data[1], data_len - 1);
+            // data() + 10 instead of &macdata[10]: with data_len == 1 the vector holds exactly ten
+            // bytes and the subscript would be one past the last, which data() + n is allowed to be
+            memcpy(macdata.data() + 10, &data[1], data_len - 1);
             mac_len = data_len + 9;
             break;
         case MfpMacType::WriteCmd:
@@ -170,13 +178,22 @@ bool mifare_plus_calculate_mac(const uint8_t kmac[16], const uint8_t ti[4], cons
 using desfire::access_denied;
 using desfire::access_free;
 using desfire::required_read_key_no_from_access_rights;
-
 }  // namespace
 
 namespace m5 {
 namespace nfc {
 
-NFCLayerA::~NFCLayerA() = default;
+NFCLayerA::NFCLayerA(std::unique_ptr<Adapter> adapter) : _ndef{*this}, _isoDEP{*this}, _impl(std::move(adapter))
+{
+    if (!_impl) {
+        M5_LIB_LOGE("Adapter is null, the layer must not be used");
+    }
+}
+
+NFCLayerA::~NFCLayerA()
+{
+    clear_mifare_plus_session();
+}
 
 bool NFCLayerA::transceive(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len,
                            const uint32_t timeout_ms)
@@ -201,11 +218,16 @@ file_system_feature_t NFCLayerA::supportsFilesystem() const
 
 bool NFCLayerA::request(uint16_t& atqa)
 {
+    // REQA is only answered by a PICC in IDLE, so any cipher session the layer still holds
+    // belongs to a card that is no longer in that session
+    clear_mifare_plus_session();
     return _impl->request(atqa);
 }
 
 bool NFCLayerA::wakeup(uint16_t& atqa)
 {
+    // WUPA puts the PICC back into READY, which ends any cipher session it was holding
+    clear_mifare_plus_session();
     auto ret = _impl->wakeup(atqa);
     m5::utility::delay(2);
     return ret;
@@ -266,9 +288,19 @@ void NFCLayerA::config(const m5::nfc::a::config_t& cfg)
     _cfg.cid  = std::min<uint8_t>(_cfg.cid, 14);
 }
 
+void NFCLayerA::clear_mifare_plus_session()
+{
+    // Without this the session keys outlive the card they belong to, and a later call still finds
+    // authenticated set and reaches for them, counters and all
+    m5::nfc::crypto::secure_zero(_mfp_session.kenc.data(), _mfp_session.kenc.size());
+    m5::nfc::crypto::secure_zero(_mfp_session.kmac.data(), _mfp_session.kmac.size());
+    _mfp_session = MifarePlusSession{};
+}
+
 bool NFCLayerA::select(m5::nfc::a::PICC& picc)
 {
     _activePICC = PICC{};
+    clear_mifare_plus_session();
     if (_impl->select(picc)) {
         if (picc.isISO14443_4() && !picc.isMifareClassicCompatible()) {
             if (!nfca_request_ats(picc.ats, _cfg.fsdi, _cfg.cid)) {
@@ -284,6 +316,7 @@ bool NFCLayerA::select(m5::nfc::a::PICC& picc)
 bool NFCLayerA::activate(const PICC& picc, const bool force_rats)
 {
     _activePICC = PICC{};
+    clear_mifare_plus_session();
     if (_impl->activate(picc)) {
         // M5_LIB_LOGE(" >>>> SEL");
         if (force_rats || (picc.isISO14443_4() && !picc.isMifareClassicCompatible())) {
@@ -327,6 +360,7 @@ bool NFCLayerA::deactivate()
 {
     auto tmp    = _activePICC;
     _activePICC = PICC{};
+    clear_mifare_plus_session();
 
     auto ret = false;
     if (tmp.isMifareClassicCompatible()) {
@@ -664,7 +698,8 @@ bool NFCLayerA::read_using_read16(uint8_t* rx, uint16_t& rx_len, const uint8_t a
 bool NFCLayerA::read_using_fast(uint8_t* rx, uint16_t& rx_len, const uint8_t addr)
 {
     const Type t = _activePICC.type;
-    //  ST25R3916 512 but cannot use long length...why?
+    // Capped at 64 even though the chip's FIFO holds 512: a longer FAST_READ was found not to work,
+    // and why has never been established.
     uint16_t fifo_depth = std::min<uint16_t>(_impl->max_fifo_depth(), 64);
 
     const uint16_t last = get_last_user_block(t);
@@ -680,8 +715,17 @@ bool NFCLayerA::read_using_fast(uint8_t* rx, uint16_t& rx_len, const uint8_t add
         return false;
     }
 
+    // Adapter is public API. A depth under three wraps the shift below, and a depth under six
+    // leaves no room for a whole page
+    const uint16_t batch_cap = (fifo_depth > 2) ? static_cast<uint16_t>((fifo_depth - 2 /*CRC*/) >> 2) : 0;
+    if (!batch_cap) {
+        M5_LIB_LOGE("FIFO depth %u leaves no room for a page", fifo_depth);
+        rx_len = 0;
+        return false;
+    }
+
     uint16_t actual{};
-    uint16_t batch_pages = std::min<uint16_t>((fifo_depth - 2 /*CRC*/) >> 2, pages);
+    uint16_t batch_pages = std::min<uint16_t>(batch_cap, pages);
     uint16_t spage       = from;
     uint16_t epage       = from + batch_pages - 1;
     rx_len               = 0;
@@ -851,9 +895,12 @@ bool NFCLayerA::write_using_write4(const uint8_t addr, const uint8_t* tx, const 
 
     uint8_t cur         = from;
     const uint8_t* data = tx;
-    while (written < total) {
-        uint16_t sz = std::min<uint16_t>(4, total - written);
-        M5_LIB_LOGD("  WRITE:%u %u %u/%u", cur, sz, written, total);
+    // Hand write4() only the bytes that are there. Rounding the length up to the page would walk past
+    // the caller's buffer, and write4() fills the rest of the page with zeros only when it is told the
+    // short length.
+    while (written < tx_len) {
+        uint16_t sz = std::min<uint16_t>(4, static_cast<uint16_t>(tx_len - written));
+        M5_LIB_LOGD("  WRITE:%u %u %u/%u", cur, sz, written, tx_len);
         if (!write4(cur, data, sz)) {
             break;
         }
@@ -861,7 +908,7 @@ bool NFCLayerA::write_using_write4(const uint8_t addr, const uint8_t* tx, const 
         data += sz;
         ++cur;
     }
-    return written == total;
+    return written == tx_len;
 }
 
 bool NFCLayerA::write_using_write16(const uint8_t addr, const uint8_t* tx, const uint16_t tx_len,
@@ -1443,7 +1490,7 @@ bool NFCLayerA::dump_sector(const uint8_t sector)
 
     uint8_t sbuf[16]{};
     uint8_t permissions[4]{};                 // [3] is sector trailer
-    const uint8_t saddr = base + blocks - 1;  //  sector traler
+    const uint8_t saddr = base + blocks - 1;  //  sector trailer
 
     // Read sector trailer
     if (!read16(sbuf, saddr)) {
@@ -1481,11 +1528,30 @@ bool NFCLayerA::dump_page_structure(const uint16_t maxPage)
 
     // The read command names a page in a single byte, so no tag that gets here has more than 256 of
     // them. NTAG 216 is the largest at 231
-    bool ret{true};
+    // A page the PICC refuses is not a failure of the dump: a locked or protected area answers nothing
+    // while the rest reads out fine, and the count below says how much was missed. Only a run that had
+    // to give up, or one the PICC never answered at all, is a failure
+    uint16_t reads{};
+    uint16_t unanswered{};
+    uint16_t run{};
+    bool gave_up{};
     for (uint_fast16_t page = 0; page < maxPage; page += 4) {
-        ret &= dump_page(page, maxPage);
+        ++reads;
+        if (dump_page(page, maxPage)) {
+            run = 0;
+            continue;
+        }
+        ++unanswered;
+        if (++run >= DUMP_UNANSWERED_LIMIT) {
+            printf("Gave up at page %u: %u reads in a row went unanswered\n", (unsigned)page, run);
+            gave_up = true;
+            break;
+        }
     }
-    return ret;
+    if (unanswered) {
+        printf("%u of %u reads went unanswered\n", unanswered, reads);
+    }
+    return !gave_up && unanswered < reads;
 }
 
 bool NFCLayerA::dump_page(const uint8_t page, uint16_t maxPage)
@@ -1592,7 +1658,6 @@ bool NFCLayerA::dump_desfire()
             }
 
             uint32_t offset = 0;
-            uint32_t total  = 0;
             std::vector<uint8_t> data{};
             while (offset < settings.file_size) {
                 const uint32_t remain = settings.file_size - offset;
@@ -1608,7 +1673,6 @@ bool NFCLayerA::dump_desfire()
                     break;
                 }
                 offset += chunk.size();
-                total += chunk.size();
                 data.insert(data.end(), chunk.begin(), chunk.end());
                 if (chunk.size() < len) {
                     break;
@@ -1648,13 +1712,6 @@ bool NFCLayerA::dump_desfire_light()
     for (const auto file_no : file_nos) {
         ++idx;
 
-#if 0        
-        if (file_no == 0x0F /*TMAC*/) {
-            printf("---- [%02u]:file_no %u Probably TMAC, so it can't be read\n", idx - 1, file_no);
-            continue;
-        }
-#endif
-
         // For clear auth status
         if (!dfs.selectDfNameAuto(desfire::DESFIRE_LIGHT_DF_NAME, sizeof(desfire::DESFIRE_LIGHT_DF_NAME)) &&
             !dfs.selectDfNameAuto(type4::NDEF_AID, sizeof(type4::NDEF_AID))) {
@@ -1662,7 +1719,7 @@ bool NFCLayerA::dump_desfire_light()
             return false;
         }
 
-        // Get fileSeetings
+        // Get file settings
         FileSettings settings{};
         if (!dfs.getFileSettings(settings, file_no)) {
             if (!dfs.authenticateEV2First(0x00 /* key 0*/, desfire::DESFIRE_DEFAULT_KEY, ctx) ||
@@ -1706,7 +1763,7 @@ bool NFCLayerA::dump_desfire_light()
                 break;
         }
 
-        uint32_t offset{}, total{};
+        uint32_t offset{};
         std::vector<uint8_t> data{};
         while (offset < settings.file_size) {
             const uint32_t remain = settings.file_size - offset;
@@ -1730,7 +1787,6 @@ bool NFCLayerA::dump_desfire_light()
                 break;
             }
             offset += chunk.size();
-            total += chunk.size();
             data.insert(data.end(), chunk.begin(), chunk.end());
             if (chunk.size() < len) {
                 break;
@@ -1773,7 +1829,7 @@ bool NFCLayerA::dump_sector_mifare_plus_sl3(const uint8_t sector)
     const uint16_t base          = (sector < 32) ? sector * blocks : 128U + (sector - 32) * blocks;
     const uint16_t trailer_block = base + blocks - 1;
     uint8_t permissions[4]{};                 // [3] is sector trailer
-    const uint8_t saddr = base + blocks - 1;  //  sector traler
+    const uint8_t saddr = base + blocks - 1;  //  sector trailer
 
     uint8_t trailer[16]{};
     std::vector<uint8_t> data;
@@ -1788,9 +1844,9 @@ bool NFCLayerA::dump_sector_mifare_plus_sl3(const uint8_t sector)
 
     // Data
     for (int_fast8_t i = 0; i < blocks - 1; ++i) {
-        std::vector<uint8_t> data;
+        std::vector<uint8_t> block_data;
         uint8_t daddr = base + i;
-        if (!mifare_plus_read_mac_l4(daddr, 1, data, use_plain) || data.size() < 16) {
+        if (!mifare_plus_read_mac_l4(daddr, 1, block_data, use_plain) || block_data.size() < 16) {
             M5_LIB_LOGE("SL3 read failed block %u", daddr);
             return false;
         }
@@ -1798,7 +1854,7 @@ bool NFCLayerA::dump_sector_mifare_plus_sl3(const uint8_t sector)
         const uint8_t poffset      = (blocks == 4) ? i : i / 5;
         const uint8_t permission   = (poffset < 4) ? permissions[poffset] : 0xFF;
         const bool show_permission = (blocks == 4) ? true : (i % 5) == 0;
-        print_block(data.data(), base + i, (i == 0) ? sector : -1, show_permission ? permission : 0xFF, error,
+        print_block(block_data.data(), base + i, (i == 0) ? sector : -1, show_permission ? permission : 0xFF, error,
                     can_value_block_permission(permission));
     }
     // Sector trailer
@@ -1952,7 +2008,7 @@ bool NFCLayerA::mifare_ultralightC_authenticate1(uint8_t ek[8])
     uint8_t cmd[2] = {m5::stl::to_underlying(Command::AUTHENTICATE_1), 0x00};
     uint8_t rx[9]{};
     uint16_t rx_len{9};
-    if (ek && _impl->transceive(rx, rx_len, cmd, sizeof(cmd), TIMEOUT_AUTH1) && rx_len == 9 && rx[0] == 0xAF) {
+    if (ek && _impl->transceive(rx, rx_len, cmd, sizeof(cmd), TIMEOUT_3DES) && rx_len == 9 && rx[0] == 0xAF) {
         memcpy(ek, rx + 1, 8);
         return true;
     }
@@ -2068,7 +2124,7 @@ bool NFCLayerA::mifare_get_version_L3(uint8_t ver[8])
     if (!ver) {  // Skip check valid (Since it targets unconfirmed items)
         return false;
     }
-    // GetVerison (L3)
+    // GetVersion (L3)
     uint8_t cmd[1]  = {m5::stl::to_underlying(Command::GET_VERSION)};
     uint16_t rx_len = 8;
     return _impl->transceive(ver, rx_len, cmd, sizeof(cmd), TIMEOUT_GET_VERSION);
@@ -2083,7 +2139,7 @@ bool NFCLayerA::mifare_get_version_L4_wrapped(uint8_t* ver, uint16_t& ver_len)
         return false;
     }
 
-    // GetVerison (L4) Native wrappe command style like APDU
+    // GetVersion (L4) Native wrapped command style like APDU
     uint8_t cmd[] = {0x90, m5::stl::to_underlying(Command::GET_VERSION), 0x00, 0x00, 0x00};
     uint8_t rx[128]{};
     uint16_t rx_len = sizeof(rx);
@@ -2546,111 +2602,6 @@ bool NFCLayerA::mifare_plus_read_plain_mac(const uint16_t block, const uint8_t c
     return true;
 }
 
-#if 0
-bool NFCLayerA::mifare_plus_read_plain_mac_l4(const uint16_t block, const uint8_t count, std::vector<uint8_t>& out)
-{
-    out.clear();
-    if (!_mfp_session.authenticated || count == 0 || count > 3 || block > 0xFF) {
-        return false;
-    }
-
-    const uint16_t r_ctr = _mfp_session.r_ctr;
-    const uint16_t w_ctr = _mfp_session.w_ctr;
-
-    const uint8_t cmd = 0x33;  // ReadPlainMAC_MACed
-    uint8_t rcmd1[4]  = {cmd, (uint8_t)(block & 0xFF), 0x00, count};
-    uint8_t mac[8]{};
-    if (!mifare_plus_calculate_mac(_mfp_session.kmac.data(), _mfp_session.ti.data(), r_ctr, w_ctr, MfpMacType::ReadCmd,
-                                   (uint8_t)block, count, rcmd1, sizeof(rcmd1), mac)) {
-        return false;
-    }
-
-    uint8_t tx[12]{};
-    memcpy(tx, rcmd1, sizeof(rcmd1));
-    memcpy(tx + sizeof(rcmd1), mac, sizeof(mac));
-
-    uint8_t rx[128]{};
-    const size_t data_len = (size_t)count * 16;
-    uint16_t rx_len       = sizeof(rx);
-    if (!_isoDEP.transceiveINF(rx, rx_len, tx, sizeof(tx)) || rx_len < 1) {
-        return false;
-    }
-
-    // M5_LIB_LOGE("RX:>>>");
-    // M5_DUMPE(rx,rx_len);
-
-    if (rx[0] != 0x90) {
-        return false;
-    }
-    if (rx_len < 1 + data_len) {
-        return false;
-    }
-
-    size_t status_len = 0;
-    if (rx_len >= 1 + data_len + 2 && rx[rx_len - 2] == 0x90 && rx[rx_len - 1] == 0x00) {
-        status_len = 2;
-    }
-    if (rx_len < 1 + data_len + status_len + 8) {
-        return false;
-    }
-
-    uint8_t mac_resp[8]{};
-    const uint16_t resp_ctr = r_ctr + 1;
-    mifare_plus_calculate_mac(_mfp_session.kmac.data(), _mfp_session.ti.data(), resp_ctr, w_ctr, MfpMacType::ReadResp,
-                              (uint8_t)block, count, rx, 1 + data_len, mac_resp);
-    if (memcmp(rx + 1 + data_len, mac_resp, sizeof(mac_resp)) != 0) {
-        M5_LIB_LOGW("SL3 mac mismatch");
-    }
-
-    out.insert(out.end(), rx + 1, rx + 1 + data_len);
-    _mfp_session.r_ctr++;
-    return true;
-}
-
-bool NFCLayerA::mifare_plus_write_plain_mac_l4(const uint16_t block, const uint8_t* data, const uint16_t data_len)
-{
-    if (!data || data_len == 0 || !_mfp_session.authenticated || block > 0xFF) {
-        M5_LIB_LOGE(">>>>ERROR1");
-        return false;
-    }
-    if (data_len > 16) {
-        M5_LIB_LOGE(">>>>ERROR2");
-        return false;
-    }
-
-    const uint16_t r_ctr = _mfp_session.r_ctr;
-    const uint16_t w_ctr = _mfp_session.w_ctr;
-
-    uint8_t payload[16]{};
-    memcpy(payload, data, std::min<uint16_t>(16, data_len));
-
-    const uint8_t cmd            = 0xA1;  // WritePlainMAC_MACed
-    uint8_t rcmd[1 + 2 + 16 + 8] = {cmd, (uint8_t)(block & 0xFF), 0x00};
-    memcpy(rcmd + 3, payload, 16);
-
-    if (!mifare_plus_calculate_mac(_mfp_session.kmac.data(), _mfp_session.ti.data(), r_ctr, w_ctr, MfpMacType::WriteCmd,
-                                   (uint8_t)block, 1, rcmd, 1 + 2 + 16, rcmd + 19)) {
-        M5_LIB_LOGE(">>>>ERROR3");
-        return false;
-    }
-
-    uint8_t rx[32]{};
-    uint16_t rx_len = sizeof(rx);
-    if (!_isoDEP.transceiveINF(rx, rx_len, rcmd, sizeof(rcmd)) || rx_len < 1) {
-        M5_LIB_LOGE(">>>>ERROR4");
-        return false;
-    }
-    if (rx[0] != 0x90) {
-        M5_LIB_LOGE(">>>>ERROR5");
-        M5_DUMPE(rx, rx_len);
-        return false;
-    }
-
-    _mfp_session.w_ctr++;
-    return true;
-}
-#endif
-
 bool NFCLayerA::mifare_plus_read_mac_l4(const uint16_t block, const uint8_t count, std::vector<uint8_t>& out,
                                         const bool plain)
 {
@@ -2860,7 +2811,7 @@ bool NFCLayerA::ntag_write_page(const uint8_t page, const uint8_t tx[4])
 
     uint8_t rx[1]{};
     uint16_t rx_len{1};
-    return _impl->transceive(rx, rx_len, cmd, sizeof(cmd), TIMEOUT_WRITE1);
+    return _impl->transceive(rx, rx_len, cmd, sizeof(cmd), TIMEOUT_WRITE_PAGE);
 }
 
 }  // namespace nfc

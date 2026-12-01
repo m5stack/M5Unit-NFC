@@ -19,6 +19,7 @@
 #include <inttypes.h>
 #include <M5Utility.hpp>
 #include <algorithm>
+#include <utility>
 #include <esp_random.h>
 
 using namespace m5::nfc;
@@ -61,6 +62,13 @@ constexpr uint8_t fsdi_for_size(const uint16_t bytes)
 
 namespace m5 {
 namespace nfc {
+
+NFCLayerB::NFCLayerB(std::unique_ptr<Adapter> adapter) : _ndef{*this}, _isoDEP{*this}, _impl(std::move(adapter))
+{
+    if (!_impl) {
+        M5_LIB_LOGE("Adapter is null, the layer must not be used");
+    }
+}
 
 NFCLayerB::~NFCLayerB() = default;
 
@@ -114,7 +122,7 @@ bool NFCLayerB::detect(std::vector<m5::nfc::b::PICC>& piccs, const uint8_t afi, 
         PICC picc{};
         memcpy(picc.atqb, rx, ATQB_LENGTH);
 
-        M5_LIB_LOGE("Detected: %s", picc.pupiAsString().c_str());
+        M5_LIB_LOGV("Detected: %s", picc.pupiAsString().c_str());
         if (!exists_picc(piccs, picc)) {
             picc.type = Type::Unclassified;
             piccs.emplace_back(picc);
@@ -144,7 +152,10 @@ bool NFCLayerB::select(m5::nfc::b::PICC& picc, const uint32_t timeout_ms)
     //   bit[5:4] = PCD->PICC bit rate divisor
     //   bit[7:6] = PICC->PCD bit rate divisor
     // Take min(PCD FIFO, PICC FSCI) so the PICC chains I-blocks within what we can receive.
-    const uint16_t pcd_rx_cap = maximum_fifo_depth() - 2 /*CRC*/;
+    // Adapter is public API, and a depth under three would wrap this subtraction and advertise a
+    // receive capacity the PCD does not have
+    const uint16_t fifo       = maximum_fifo_depth();
+    const uint16_t pcd_rx_cap = (fifo > 2) ? static_cast<uint16_t>(fifo - 2 /*CRC*/) : 0;
     const uint8_t pcd_fsdi    = fsdi_for_size(pcd_rx_cap);
     const uint8_t picc_fsci   = picc.maximumFrameLengthBits();
     const uint8_t fsdi        = std::min<uint8_t>(pcd_fsdi, picc_fsci);

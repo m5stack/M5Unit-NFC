@@ -98,17 +98,6 @@ void append_parity(uint8_t* out, const uint32_t out_len, const uint8_t* in, cons
     }
 }
 
-#if 0
-constexpr uint8_t val_table[] = {
-
-    0x07, 0x3C, 0x03, 0xC8, 0x00, 0x00, 0x00, 0x00, 0x5C, 0x00, 0x00, 0x08, 0x2D, 0xD8, 0x00, 0x02,
-    0x00, 0x00, 0x08, 0x00, 0x00, 0x80, 0x5F, 0xE6, 0x0F, 0xE8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0xC5, 0x00, 0xFF, 0x70, 0x5F, 0x13, 0x02, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-
-};
-#endif
-
 inline uint32_t OCB(const uint8_t c)
 {
     // printf("%08o", OCB(0x2d)); => 00101101
@@ -125,21 +114,26 @@ bool UnitST25R3916::configure_nfc_a()
 {
     _encrypted = false;
 
+    // 1. Mode and bitrate configuration
     if (!writeInitiatorOperationMode(InitiatorOperationMode::ISO14443A, nfc_ar8_auto /* 0x01 */) ||  //
         !writeBitrate(Bitrate::Bps106K, Bitrate::Bps106K) ||                                         //
         !writeSettingsISO14443A(0x00)) {
+        M5_LIB_LOGE("Failed to configure the mode and the bitrate");
         return false;
     }
 
-    clear_bit_register8(REG_AUXILIARY_DEFINITION, dis_corr);
-    writeOvershootProtectionConfiguration1(0x40);
-    writeOvershootProtectionConfiguration2(0x03);
-    writeUndershootProtectionConfiguration1(0x40);
-    writeUndershootProtectionConfiguration2(0x03);
+    // 2. Correlator and over/undershoot protection
+    if (!clear_bit_register8(REG_AUXILIARY_DEFINITION, dis_corr) ||  //
+        !writeOvershootProtectionConfiguration1(0x40) || !writeOvershootProtectionConfiguration2(0x03) ||
+        !writeUndershootProtectionConfiguration1(0x40) || !writeUndershootProtectionConfiguration2(0x03) ||
+        !writeCorrelatorConfiguration1(0x47) || !writeCorrelatorConfiguration2(0x00)) {
+        M5_LIB_LOGE("Failed to configure the correlator and the shoot protection");
+        return false;
+    }
 
-    writeCorrelatorConfiguration1(0x47);
-    writeCorrelatorConfiguration2(0x00);
-
+// Three receiver-sensitivity settings, of which the stability-focused one is in use. The other two
+// are kept so the trade-off stays visible: a higher sensitivity reads weaker tags but picks up more
+// noise.
 #if 0
     // Sensitivity Priority
     constexpr uint8_t recv_3{0x00};
@@ -156,9 +150,15 @@ bool UnitST25R3916::configure_nfc_a()
     constexpr uint8_t recv_4{0x11};
 #endif
 
-    enable_interrupts(I_wl32 | I_txe32 | I_rxs32 | I_rxe32 | I_par32 | I_crc32 | I_err132 | I_err232 | I_nre32 |
-                      I_col32);
+    // 3. Interrupts. Losing this write is what makes a half-configured NFC-A look like an empty field:
+    // nothing reports a reception, so every detect() spends its timeout and comes back with no PICC
+    if (!enable_interrupts(I_wl32 | I_txe32 | I_rxs32 | I_rxe32 | I_par32 | I_crc32 | I_err132 | I_err232 | I_nre32 |
+                           I_col32)) {
+        M5_LIB_LOGE("Failed to enable the interrupts");
+        return false;
+    }
 
+    // 4. Receiver
     return writeReceiverConfiguration1(z_600k) &&                              // z600k
            writeReceiverConfiguration2(sqm_dyn | agc_en | agc_m | agc6_3) &&   //
            writeReceiverConfiguration3(recv_3) &&                              // rx gain
@@ -177,8 +177,8 @@ bool UnitST25R3916::configure_emulation_a()
            writeTimerAndEMVControl(0x08);               // mrt_setp 512
 }
 
-uint32_t UnitST25R3916::nfcaTransceive(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len,
-                                       const uint32_t timeout_ms, const uint16_t min_rx_len)
+bool UnitST25R3916::nfcaTransceive(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len,
+                                   const uint32_t timeout_ms, const uint16_t min_rx_len)
 {
     if (!nfcaTransmit(tx, tx_len, timeout_ms)) {
         M5_LIB_LOGE("nfcaTransmit FAILED tx_len=%u", tx_len);
@@ -268,14 +268,18 @@ bool UnitST25R3916::nfca_request_wakeup(uint16_t& atqa, const bool request)
         const auto start_at = m5::utility::millis();
         uint16_t bytes{};
         uint8_t bits{};
+        // Carry the result out of the loop instead of reading the size again: readFIFOSize() zeroes
+        // bytes when it fails, so a second read that happens to fail would bury an answer the loop
+        // had already seen.
+        bool filled = false;
         do {
-            if (readFIFOSize(bytes, bits) && bytes >= 2) {
+            filled = readFIFOSize(bytes, bits) && bytes >= 2;
+            if (filled) {
                 break;
             }
             std::this_thread::yield();
         } while (!m5::utility::hasElapsed(start_at, TIMEOUT_REQ_WUP));
-        readFIFOSize(bytes, bits);
-        irq |= bytes ? I_rxe32 : 0u;
+        irq |= filled ? I_rxe32 : 0u;
     }
 
     if (is_irq32_rxe(irq)) {
@@ -284,7 +288,7 @@ bool UnitST25R3916::nfca_request_wakeup(uint16_t& atqa, const bool request)
         uint16_t actual{};
         if (readFIFO(actual, rbuf, sizeof(rbuf)) && actual == 2) {
             atqa = ((uint16_t)rbuf[1] << 8) | (uint16_t)rbuf[0];
-            //  When ocuur collisions, the ATQA value is inaccurate
+            // The ATQA is unreliable when a collision occurs
             return true;
         }
         return false;
@@ -334,9 +338,9 @@ bool UnitST25R3916::nfca_anti_collision(uint8_t rbuf[5], const uint8_t lv)
             return false;
         }
 
-        // OCCUR collision
+        // Collision occurred
         if (collision) {
-            M5_LIB_LOGD("Colliion");
+            M5_LIB_LOGD("Collision");
             uint8_t cbytes = ((cd >> 4) & 0x0F);  // c_byte[3:0]
             uint8_t cbits  = ((cd >> 1) & 0x07);  // c_bit[2:0]
             // The read above already refused an empty answer, so there is a last byte to take
@@ -799,8 +803,11 @@ bool UnitST25R3916::mifareClassicValueBlock(const m5::nfc::a::Command cmd, const
 
     M5_LIB_LOGV("ValuBlock:%02X %u %u", cmd, block, arg);
 
-    if (!mifare_classic_transceive_encrypt(                                                 //
-            rx, rx_len, cmd_frame, sizeof(cmd_frame), TIMEOUT_VALUE_BLOCK, false, true) ||  //
+    // Transfer answers after it has written the value back, the other three answer right away
+    const uint32_t timeout_ms = (cmd == Command::TRANSFER) ? TIMEOUT_TRANSFER : TIMEOUT_VALUE_BLOCK;
+
+    if (!mifare_classic_transceive_encrypt(                                        //
+            rx, rx_len, cmd_frame, sizeof(cmd_frame), timeout_ms, false, true) ||  //
         rx[0] != ACK_NIBBLE) {
         M5_LIB_LOGD("Failed to command %02X %u %u %02X", cmd, block, arg, rx[0]);
         return false;
@@ -820,7 +827,16 @@ bool UnitST25R3916::mifareClassicValueBlock(const m5::nfc::a::Command cmd, const
         M5_LIB_LOGD("Failed to send");
         return false;
     }
-    return !wait_for_FIFO(TIMEOUT_VALUE_BLOCK);  // Consider the timeout a success
+    // The PICC says nothing when it accepted the operand, and answers with a NAK when it did not, so
+    // silence is the success here. Asking the interrupt directly keeps that reading honest: a frame or
+    // an error bit both mean the PICC spoke up, while wait_for_FIFO() reports either of those and a
+    // timeout alike as false, which would turn an answered NAK into a success
+    const uint32_t irq = wait_for_interrupt(I_rxe32 | I_crc32 | I_err132 | I_err232, TIMEOUT_VALUE_BLOCK);
+    if (irq != I_nre32) {
+        M5_LIB_LOGD("Refused %02X %u %u, irq:%08X", cmd, block, arg, irq);
+        return false;
+    }
+    return true;
 }
 
 }  // namespace unit

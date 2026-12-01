@@ -20,6 +20,8 @@
 #include <nfc/layer/f/emulation_layer_f.hpp>
 #include <wiring/m5_unit_unified_wiring.hpp>
 #include <cstring>
+#include <memory>
+#include <vector>
 
 // Unit type is selected by build_flags: -D USING_UNIT_NFC or -D USING_CAP_CC1101
 #if defined(USING_UNIT_NFC)
@@ -32,6 +34,19 @@ using TestUnit = m5::unit::CapCC1101NFC;  // SPI (CapST25R3916)
 
 using namespace m5::unit::googletest;
 using namespace m5::unit::st25r3916;
+
+// A door onto the two protected waits. The fixture builds this instead of TestUnit, so casting the
+// fixture's pointer down to it is well defined, and no test reaches into the driver any other way.
+struct TestUnitProbe : public TestUnit {
+    using TestUnit::wait_for_FIFO;
+    using TestUnit::wait_for_interrupt;
+    // A reception that starts and never ends cannot be staged with no card in the field, so the
+    // interrupt that says it started is planted by hand
+    void plantStoredInterrupts(const uint32_t irq)
+    {
+        _stored_irq = irq;
+    }
+};
 using namespace m5::unit::st25r3916::command;
 
 // ============================================================
@@ -62,11 +77,12 @@ class TestST25R3916 : public I2CComponentTestBase<TestUnit> {
 protected:
     virtual bool begin() override
     {
-        return m5::unit::wiring::addI2C(Units, *unit, 400 * 1000U, m5::unit::wiring::NessoPort::PortA) && Units.begin();
+        // Clock 0 keeps the unit's own 400kHz; repeating the number here would let the two drift apart
+        return m5::unit::wiring::addI2C(Units, *unit, 0, m5::unit::wiring::NessoPort::PortA) && Units.begin();
     }
     virtual TestUnit* get_instance() override
     {
-        return new TestUnit();
+        return new TestUnitProbe();
     }
 };
 #elif defined(USING_CAP_CC1101)
@@ -78,7 +94,7 @@ protected:
     }
     virtual TestUnit* get_instance() override
     {
-        return new TestUnit();
+        return new TestUnitProbe();
     }
     virtual SPISettings get_spi_settings() override
     {
@@ -221,15 +237,19 @@ TEST_F(TestST25R3916, Reg_MaskInterrupts_WrittenBitsReadBack)
     uint32_t original{};
     EXPECT_TRUE(unit->readMaskInterrupts(original));
 
-    // Write a known pattern
-    const uint32_t pattern = 0xAAAAAAAAUL;
-    EXPECT_TRUE(unit->writeMaskInterrupts(pattern));
+    // Every bit the datasheet names has to survive the trip. The two RFU bits stay out of the
+    // comparison: the chip owes no answer for them, and measurement shows they do not even agree
+    // with each other (I_RFU1 reads back what was written, I_RFU4 always reads 0)
+    constexpr uint32_t documented = 0xFFFFFFFFUL & ~((static_cast<uint32_t>(regval::I_RFU1) << 24) | regval::I_RFU4);
 
-    uint32_t readback{};
-    EXPECT_TRUE(unit->readMaskInterrupts(readback));
-    // Verify writable bits match (some bits may be reserved)
-    // At minimum, the written bits that ARE writable should be set
-    EXPECT_NE(readback, 0U) << "At least some bits should be writable";
+    // One pattern leaves half the bits at zero, so the inverse follows to cover both states
+    for (const uint32_t pattern : {0xAAAAAAAAUL, 0x55555555UL}) {
+        EXPECT_TRUE(unit->writeMaskInterrupts(pattern));
+        uint32_t readback{};
+        EXPECT_TRUE(unit->readMaskInterrupts(readback));
+        EXPECT_EQ(readback & documented, pattern & documented)
+            << "A documented mask bit did not read back, pattern 0x" << std::hex << pattern;
+    }
 
     // Restore
     EXPECT_TRUE(unit->writeMaskInterrupts(original));
@@ -414,8 +434,105 @@ TEST_F(TestST25R3916, FIFOWrite_Succeeds)
 
     const uint8_t pattern[] = {0xDE, 0xAD, 0xBE, 0xEF};
     EXPECT_TRUE(unit->writeFIFO(pattern, sizeof(pattern)));
-    // Note: FIFO read-back behavior varies by transport (I2C vs Ex_I2C vs SPI).
-    // Full roundtrip verification is not reliable across all boards.
+
+    // The FIFO status counts what went in, which holds on every transport. Reading the bytes back
+    // does not: that part varies between I2C, Ex_I2C and SPI, so it stays out of this test
+    uint16_t bytes{};
+    uint8_t bits{};
+    EXPECT_TRUE(unit->readFIFOSize(bytes, bits));
+    EXPECT_EQ(bytes, sizeof(pattern));
+    EXPECT_EQ(bits, 0) << "A whole number of bytes was written";
+}
+
+TEST_F(TestST25R3916, WaitForInterrupt_IgnoresBitsItWasNotAskedFor)
+{
+    auto* probe = static_cast<TestUnitProbe*>(unit.get());
+
+    // Starting the oscillator is the one interrupt this test can raise on demand: it needs no RF
+    // field and no card. Clearing first makes the one that follows the only one pending.
+    EXPECT_TRUE(unit->writeDirectCommand(CMD_STOP_ALL_ACTIVITIES));
+    EXPECT_TRUE(unit->writeOperationControl(0x00));
+    EXPECT_TRUE(unit->clearInterrupts());
+    EXPECT_TRUE(unit->writeOperationControl(regval::en));
+
+    // Asking for the end of reception must not be answered by the oscillator. A wait that hands back
+    // whichever interrupt turned up first is how wait_for_FIFO() came to return mid-frame: I_rxs
+    // (reception started) always arrives before I_rxe (reception ended), so a mask holding both ends
+    // the wait at the start of the frame and leaves the FIFO with only its first bytes.
+    EXPECT_EQ(probe->wait_for_interrupt(regval::I_rxe32, 50), regval::I_nre32)
+        << "the wait ended on an interrupt it did not ask for";
+}
+
+TEST_F(TestST25R3916, WaitForFIFO_WaitsForTheEndOfReception)
+{
+    auto* probe = static_cast<TestUnitProbe*>(unit.get());
+
+    // Ready mode, with the FIFO already holding more than the wait will ask for, so the fill-level
+    // fallback is satisfied the instant it looks. What is left to measure is whether it looked early.
+    EXPECT_TRUE(unit->writeDirectCommand(CMD_STOP_ALL_ACTIVITIES));
+    EXPECT_TRUE(unit->writeOperationControl(regval::en));
+    EXPECT_TRUE(unit->writeDirectCommand(CMD_CLEAR_FIFO));
+    const uint8_t pattern[] = {0xDE, 0xAD, 0xBE, 0xEF};
+    EXPECT_TRUE(unit->writeFIFO(pattern, sizeof(pattern)));
+    EXPECT_TRUE(unit->clearInterrupts());
+
+    // I_rxs says a reception started; I_rxe says it finished. With only the former pending, the whole
+    // timeout has to go on looking for the latter, because a frame that is still arriving must not be
+    // handed back as a frame. Returning early here is the regression this test exists for.
+    constexpr uint32_t timeout_ms = 100;
+    probe->plantStoredInterrupts(regval::I_rxs32);
+    const auto start_at = m5::utility::millis();
+    const bool filled   = probe->wait_for_FIFO(timeout_ms, 1);
+    const auto elapsed  = m5::utility::elapsedSince(start_at);
+
+    EXPECT_TRUE(filled) << "the FIFO held four bytes, which is more than the one that was asked for";
+    EXPECT_GE(elapsed, timeout_ms) << "returned on the start of a reception instead of waiting for its end";
+
+    probe->plantStoredInterrupts(0);
+    EXPECT_TRUE(unit->writeDirectCommand(CMD_CLEAR_FIFO));
+    EXPECT_TRUE(unit->clearInterrupts());
+}
+
+TEST_F(TestST25R3916, WaitForFIFO_KeepsAFrameWhoseErrorBitCameWithTheEndOfReception)
+{
+    auto* probe = static_cast<TestUnitProbe*>(unit.get());
+
+    EXPECT_TRUE(unit->writeDirectCommand(CMD_STOP_ALL_ACTIVITIES));
+    EXPECT_TRUE(unit->writeOperationControl(regval::en));
+    EXPECT_TRUE(unit->writeDirectCommand(CMD_CLEAR_FIFO));
+    const uint8_t pattern[] = {0xDE, 0xAD, 0xBE, 0xEF};
+    EXPECT_TRUE(unit->writeFIFO(pattern, sizeof(pattern)));
+    EXPECT_TRUE(unit->clearInterrupts());
+
+    // The MIFARE Classic authentication turns the receive CRC off (no_crc_rx). The chip cannot check
+    // a CRC it was told to ignore, so it raises I_crc together with I_rxe while the frame itself is
+    // intact (measured on an ESP32 + ST25R3916: irq 10008000 on every authentication, and the block
+    // that follows reads and writes back correctly). Ending the wait on that pair is what broke the
+    // Classic read and write, so an error bit that comes with the end of reception has to be kept.
+    probe->plantStoredInterrupts(regval::I_crc32 | regval::I_rxe32);
+    EXPECT_TRUE(probe->wait_for_FIFO(50, 1)) << "the reception ended, so the frame is there to be read";
+
+    // An error on its own is still an error: nothing says a frame arrived.
+    probe->plantStoredInterrupts(regval::I_crc32);
+    EXPECT_FALSE(probe->wait_for_FIFO(50, 1)) << "an error without the end of a reception is not a frame";
+
+    probe->plantStoredInterrupts(0);
+    EXPECT_TRUE(unit->writeDirectCommand(CMD_CLEAR_FIFO));
+    EXPECT_TRUE(unit->clearInterrupts());
+}
+
+TEST_F(TestST25R3916, WaitForFIFO_FailsWhenNothingWasReceived)
+{
+    auto* probe = static_cast<TestUnitProbe*>(unit.get());
+
+    EXPECT_TRUE(unit->writeDirectCommand(CMD_STOP_ALL_ACTIVITIES));
+    EXPECT_TRUE(unit->writeOperationControl(regval::en));
+    EXPECT_TRUE(unit->writeDirectCommand(CMD_CLEAR_FIFO));
+    EXPECT_TRUE(unit->clearInterrupts());
+
+    // No field, no card, so no frame can arrive. Reporting success here would mean the wait settled
+    // for something other than a received frame.
+    EXPECT_FALSE(probe->wait_for_FIFO(50, 1)) << "a frame was reported without a reception";
 }
 
 TEST_F(TestST25R3916, FIFOWrite_RejectOversize)
@@ -514,6 +631,9 @@ TEST_F(TestST25R3916, ModeDefinition_ReadWrite)
     EXPECT_TRUE(unit->configureNFCMode(m5::nfc::NFC::A));
     uint8_t mode_val{};
     EXPECT_TRUE(unit->readModeDefinition(mode_val));
+    // configureNFCMode(A) ends up at writeInitiatorOperationMode(ISO14443A, nfc_ar8_auto): om takes
+    // 0x01, targ stays 0 for an initiator, and the low three bits carry nfc_ar
+    EXPECT_EQ(mode_val, 0x09) << "om=ISO14443A, targ=0, nfc_ar=auto";
 
     EXPECT_TRUE(unit->writeModeDefinition(original));
 }
@@ -664,7 +784,7 @@ TEST_F(TestST25R3916, EmulationLayerF_NoneAndOffNeverExpire)
     EXPECT_TRUE(rebegin_as(unit.get(), m5::nfc::NFC::F, true));
 
     m5::nfc::f::PICC picc{};
-    constexpr uint8_t idm[8] = {0x01, 0x2E, 0x50, 0xE5, 0x3C, 0x4B, 0x4F, 0x29};
+    constexpr uint8_t idm[8] = {0x02, 0xFE, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66};
     constexpr uint8_t pmm[8] = {0x00, 0xF1, 0x00, 0x00, 0x00, 0x01, 0x43, 0x00};
     EXPECT_TRUE(picc.emulate(m5::nfc::f::Type::FeliCaLiteS, idm, pmm));
 
@@ -929,7 +1049,7 @@ constexpr uint32_t DETECT_BUDGET_MS{300};
 constexpr uint32_t DETECT_LIMIT_MS{DETECT_BUDGET_MS * 3 + 200};
 }  // namespace
 
-TEST_F(TestST25R3916, NFCLayerA_DetectSpendsItsTimeout)
+TEST_F(TestST25R3916, NFCLayerA_DetectSpendsItsTimeoutWithoutTarget)
 {
     const auto cfg_initial = unit->config();
     EXPECT_TRUE(rebegin_as(unit.get(), m5::nfc::NFC::A, false));
@@ -948,7 +1068,7 @@ TEST_F(TestST25R3916, NFCLayerA_DetectSpendsItsTimeout)
     EXPECT_TRUE(unit->begin());
 }
 
-TEST_F(TestST25R3916, NFCLayerB_DetectSpendsItsTimeout)
+TEST_F(TestST25R3916, NFCLayerB_DetectSpendsItsTimeoutWithoutTarget)
 {
     const auto cfg_initial = unit->config();
     EXPECT_TRUE(rebegin_as(unit.get(), m5::nfc::NFC::B, false));
@@ -967,7 +1087,7 @@ TEST_F(TestST25R3916, NFCLayerB_DetectSpendsItsTimeout)
     EXPECT_TRUE(unit->begin());
 }
 
-TEST_F(TestST25R3916, NFCLayerV_DetectSpendsItsTimeout)
+TEST_F(TestST25R3916, NFCLayerV_DetectSpendsItsTimeoutWithoutTarget)
 {
     const auto cfg_initial = unit->config();
     EXPECT_TRUE(rebegin_as(unit.get(), m5::nfc::NFC::V, false));
@@ -1056,4 +1176,92 @@ TEST_F(TestST25R3916, NfcfReceiveRejectsUnusableBuffer)
 
     unit->config(cfg_initial);
     EXPECT_TRUE(unit->begin());
+}
+
+namespace {
+// Records what the layer puts on the air, so what a page write carries can be checked without a card
+struct RecordingAdapterForA : m5::nfc::NFCLayerA::Adapter {
+    std::vector<std::vector<uint8_t>> frames{};
+
+    uint16_t max_fifo_depth() const override
+    {
+        return 64;
+    }
+    bool transceive(uint8_t* rx, uint16_t& rx_len, const uint8_t* tx, const uint16_t tx_len, const uint32_t) override
+    {
+        frames.emplace_back(tx, tx + tx_len);
+        if (rx && rx_len) {
+            rx[0]  = 0x0A;  // ACK
+            rx_len = 1;
+        }
+        return true;
+    }
+    bool request(uint16_t&) override
+    {
+        return true;
+    }
+    bool wakeup(uint16_t&) override
+    {
+        return true;
+    }
+    bool select(m5::nfc::a::PICC&) override
+    {
+        return true;
+    }
+    bool activate(const m5::nfc::a::PICC&) override
+    {
+        return true;
+    }
+    bool hlt() override
+    {
+        return true;
+    }
+    bool nfca_read_block(uint8_t*, const uint8_t) override
+    {
+        return false;
+    }
+    bool nfca_write_block(const uint8_t, const uint8_t*) override
+    {
+        return false;
+    }
+    bool mifare_classic_authenticate(const bool, const m5::nfc::a::PICC&, const uint8_t,
+                                     const m5::nfc::a::mifare::classic::Key&) override
+    {
+        return false;
+    }
+    bool mifare_classic_value_block(const m5::nfc::a::Command, const uint8_t, const uint32_t) override
+    {
+        return false;
+    }
+};
+}  // namespace
+
+// A tail shorter than a page has to reach the card zero-filled. The three bytes after the five handed
+// over are a sentinel: a write that rounds the length up to the page would carry them instead.
+TEST(NFCLayerAWrite, ShortTailIsZeroFilled)
+{
+    auto* rec = new RecordingAdapterForA{};
+    m5::nfc::NFCLayerA layer{std::unique_ptr<m5::nfc::NFCLayerA::Adapter>(rec)};
+
+    m5::nfc::a::PICC picc{};
+    picc.type   = m5::nfc::a::Type::NTAG_213;  // Has FAST_READ, so the four-byte page path is taken
+    picc.size   = 7;
+    picc.blocks = 45;
+    EXPECT_TRUE(layer.activate(picc));
+
+    const uint8_t buf[8]{0x11, 0x22, 0x33, 0x44, 0x55, 0xAA, 0xBB, 0xCC};
+    const uint8_t first = static_cast<uint8_t>(m5::nfc::a::get_first_user_block(picc.type));
+    EXPECT_TRUE(layer.write(first, buf, 5));
+
+    EXPECT_EQ(rec->frames.size(), 2U) << "One full page and one that carries the single byte left";
+    if (rec->frames.size() >= 2) {
+        const auto& f = rec->frames[1];  // WRITE_PAGE, page, d0..d3
+        EXPECT_EQ(f.size(), 6U);
+        if (f.size() >= 6) {
+            EXPECT_EQ(f[2], 0x55);
+            EXPECT_EQ(f[3], 0x00) << "Read past the five bytes handed over";
+            EXPECT_EQ(f[4], 0x00) << "Read past the five bytes handed over";
+            EXPECT_EQ(f[5], 0x00) << "Read past the five bytes handed over";
+        }
+    }
 }

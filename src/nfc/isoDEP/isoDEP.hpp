@@ -24,7 +24,7 @@ namespace isodep {
 /*!
   @brief Calculate waiting time(ms) by fwi and fc
   @param fwi Frame Waiting Integer
-  @param fc Carrier frequency in MHz
+  @param fc Carrier frequency in Hz (13.56e6f for NFC)
   @return Frame waiting time in milliseconds
  */
 uint32_t fwi_to_ms(const uint8_t fwi, const float fc);
@@ -151,20 +151,31 @@ inline uint16_t fsci_to_fsc(const uint8_t fsci)
   @brief ISO-DEP configuration
  */
 struct config_t {
+    //! @brief Frame Size for proximity Card: the largest frame the PICC can receive, prologue included
     uint16_t fsc{};
+    //! @brief Largest frame this reader will send, in bytes
     uint16_t pcd_max_frame_tx{};
+    //! @brief Largest frame this reader will accept, in bytes
     uint16_t pcd_max_frame_rx{};
+    //! @brief Frame waiting time: how long a response is waited for, in milliseconds
     uint32_t fwt_ms{100};
+    //! @brief Upper bound for the extension a PICC may ask for with an S(WTX), in milliseconds
     uint32_t wtx_max_ms{5000};
 
     // options
+    //! @brief Carry a CID byte in the prologue
     bool use_cid{};
+    //! @brief Card IDentifier to send when use_cid is set (low 4 bits)
     uint8_t cid{};
+    //! @brief Carry a NAD byte in the prologue
     bool use_nad{};
+    //! @brief Node ADdress to send when use_nad is set
     uint8_t nad{};
 
+    //! @brief Number of resends (0 = no resend). 255 allows up to 256 attempts
     uint8_t max_retries{2};
-    bool rx_crc{true};  // Remove CRC if true in INF
+    //! @brief Strip the two trailing CRC bytes the layer hands back with a received frame
+    bool rx_crc{true};
 
     /*!
       @brief Maximum INF payload capacity for transmission
@@ -209,14 +220,14 @@ struct config_t {
 struct policy_t {
     uint32_t fwt_ms{};      //!< Frame waiting time (ms). 0 is clamped to 1 internally
     uint32_t wtx_max_ms{};  //!< Upper bound for WTX extension (ms)
-    uint8_t max_retries{};  //!< Number of resends (0 = no resend)
+    uint8_t max_retries{};  //!< Number of resends (0 = no resend). 255 allows up to 256 attempts
 
     policy_t() = default;
     /*!
       @brief Construct with explicit values (enables positional brace-init under C++11)
       @param fwt Frame waiting time in milliseconds
       @param wtx Upper bound for WTX extension in milliseconds
-      @param retries Number of resends
+      @param retries Number of resends (0 = no resend). 255 allows up to 256 attempts
      */
     policy_t(const uint32_t fwt, const uint32_t wtx, const uint8_t retries)
         : fwt_ms(fwt), wtx_max_ms(wtx), max_retries(retries)
@@ -277,13 +288,15 @@ public:
     /*!
       @brief Transceive INF
       @param[out] rx_inf Receive INF buffer
-      @param[in,out] rx_inf_len In: capacity of rx_inf, Out: received INF length
+      @param[in,out] rx_inf_len In: capacity of rx_inf, Out: received INF length on success
       @param tx_inf Transmit INF buffer
       @param tx_inf_len Transmit INF length
       @param[out] info Optional receive information (chaining/WTX)
       @param override_policy Optional per-call timeout/retry override (nullptr uses config values)
       @return True if succeeded
       @note override_policy applies to this exchange only; it does not persist and does not reset the block number
+      @note On a false return rx_inf is not INF and rx_inf_len is only guaranteed not to exceed the
+      capacity passed in, so treat rx_inf as INF only when this returns true
      */
     bool transceiveINF(uint8_t* rx_inf, uint16_t& rx_inf_len, const uint8_t* tx_inf, const uint16_t tx_inf_len,
                        RxInfo* info = nullptr, const policy_t* override_policy = nullptr);

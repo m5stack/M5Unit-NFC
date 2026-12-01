@@ -479,11 +479,17 @@ constexpr uint16_t KEY_VERIOSN_NONE{KEY_VERSION_NONE};  //!< @deprecated typo al
 
 constexpr uint8_t FELICA_ID_LENGTH{8};
 constexpr uint8_t FELICA_MAX_BLOCKS{8};
+//! @brief Maximum number of nodes a single Request Service may ask about
+//! @note The FeliCa spec caps this at 32, which puts its worst-case response time at about
+//! 5.1 s, the timeout a poller is required to support
+constexpr uint8_t FELICA_MAX_NODES{32};
 constexpr uint8_t FELICA_PT_MEMORY_SIZE{21};
 constexpr uint16_t FELICA_DEFAULT_EMULATION_REQUEST_DATA{0x0083};
 //! @brief Length of a Read Without Encryption answer up to the first block, length byte included
 constexpr uint8_t FELICA_READ_RESPONSE_HEADER_SIZE{13};
-constexpr uint16_t FELICA_MAX_PACKET_LENGTH_REQUEST_SERVICE{1 + 8 + 1 + 2 * 255};
+//! @brief Longest Request Service packet the spec allows, length byte excluded: command code, IDm,
+//! node count and the node code list of FELICA_MAX_NODES entries
+constexpr uint16_t FELICA_MAX_PACKET_LENGTH_REQUEST_SERVICE{1 + 8 + 1 + 2 * FELICA_MAX_NODES};
 constexpr uint16_t FELICA_MAX_PACKET_LENGTH_REQUEST_RESPONSE{1 + 8 + 1};
 constexpr uint16_t FELICA_MAX_PACKET_LENGTH_REQUEST_SYSTEM_CODE{1 + 8 + 1 + 2 * 255};
 
@@ -566,7 +572,7 @@ struct PICC {
     /*!
       @brief Check format
       @param f Format bits to test
-      @return True if all specified format bits are set
+      @return True if any of the specified format bits is set
      */
     inline bool checkFormat(const Format f) const
     {
@@ -595,7 +601,7 @@ struct PICC {
       @param t Type
       @param idm IDm
       @param pmm PMm
-      @param sc System code
+      @param sc System code (reserved for future use; the emulated system code is fixed to 0x88B4)
       @return True if successful
      */
     bool emulate(const Type t, const uint8_t idm[FELICA_ID_LENGTH], const uint8_t pmm[FELICA_ID_LENGTH],

@@ -14,12 +14,18 @@
 #include <inttypes.h>
 #include <M5Utility.hpp>
 #include <algorithm>
+#include <utility>
 #include <esp_random.h>
 
 using namespace m5::nfc::v;
 using namespace m5::nfc::ndef;
 
 namespace {
+// A PICC taken out of the field answers nothing, and then every block of the dump costs the whole
+// per-block timeout: an ST25DV 8K holds 2048 of them, which is more than half a minute of waiting
+// before the dump admits it failed. Giving up after a few unanswered blocks in a row keeps that to a
+// fraction of a second. A PICC that is still there answers, so it never reaches the limit
+constexpr uint16_t DUMP_UNANSWERED_LIMIT{8};
 
 void parse_inventory(PICC& picc, const uint8_t rx[10])
 {
@@ -72,11 +78,17 @@ constexpr char dump_header[] =
     "      Block:00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19 1A 1B 1C 1D 1E 1F ";
 constexpr char dump_line[] =
     "------------------------------------------------------------------------------------------------------------";
-
 }  // namespace
 
 namespace m5 {
 namespace nfc {
+
+NFCLayerV::NFCLayerV(std::unique_ptr<Adapter> adapter) : _impl(std::move(adapter)), _ndef{*this}
+{
+    if (!_impl) {
+        M5_LIB_LOGE("Adapter is null, the layer must not be used");
+    }
+}
 
 NFCLayerV::~NFCLayerV() = default;
 
@@ -109,7 +121,7 @@ bool NFCLayerV::detect(std::vector<PICC>& piccs, const uint32_t timeout_ms)
             m5::utility::delay(1);
             continue;
         }
-        // M5_LIB_LOGE("detect");
+        M5_LIB_LOGV("Detected: %s", picc.uidAsString().c_str());
 
         // Already exists?
         if (exists_picc(piccs, picc)) {
@@ -119,14 +131,20 @@ bool NFCLayerV::detect(std::vector<PICC>& piccs, const uint32_t timeout_ms)
 
         // Get system information. ISO/IEC 15693-3 only makes inventory and stay quiet mandatory, so a
         // PICC that turns this down is still a PICC; work its memory layout out from a read instead.
-        if (!get_system_information(picc)) {
-            M5_LIB_LOGW("get_system_information is not supported");
+        //
+        // The answer carries the memory size, and losing it costs more than one frame: the size then
+        // comes from the guess below, and a PICC that does answer has been seen to report two
+        // different sizes across rounds because one of the answers went missing in a collision. The
+        // single retry is for that; a PICC that does not support the command stays silent twice and
+        // falls through to the guess as before
+        if (!get_system_information(picc) && !get_system_information(picc)) {
+            M5_LIB_LOGW("get_system_information got no usable answer; the memory size is a guess");
         }
 
         // For ST25DV
         if (picc.uid[1] == m5::stl::to_underlying(m5::nfc::ManufacturerId::STMicroelectronics)) {
-            if (!get_system_information_ext(picc)) {
-                M5_LIB_LOGW("get_system_information_ext is not supported");
+            if (!get_system_information_ext(picc) && !get_system_information_ext(picc)) {
+                M5_LIB_LOGW("get_system_information_ext got no usable answer; the memory size is a guess");
             }
             if (!picc.blocks || !picc.block_size) {
                 // The product code in the fifth byte of the UID names the variant, not the size:
@@ -316,9 +334,9 @@ bool NFCLayerV::write_block_ext(const m5::nfc::v::PICC& picc, const uint16_t blo
     // Verify
     {
         m5::utility::delay(10);
-        uint8_t rx[32]{};
-        if (read_block_ext(rx, picc, block)) {
-            return memcmp(rx, tx, tx_len) == 0;
+        uint8_t verify[32]{};
+        if (read_block_ext(verify, picc, block)) {
+            return memcmp(verify, tx, tx_len) == 0;
         } else {
             M5_LIB_LOGD("Failed to read for verify (ext)");
         }
@@ -404,9 +422,9 @@ bool NFCLayerV::writeBlock(const uint16_t block, const uint8_t* tx, const uint8_
     // Verify
     {
         m5::utility::delay(10);
-        uint8_t rx[32]{};
-        if (readBlock(rx, block)) {
-            return memcmp(rx, tx, tx_len) == 0;
+        uint8_t verify[32]{};
+        if (readBlock(verify, block)) {
+            return memcmp(verify, tx, tx_len) == 0;
         } else {
             M5_LIB_LOGD("Failed to read for verify");
         }
@@ -690,15 +708,15 @@ bool NFCLayerV::probe_read_block(const m5::nfc::v::PICC& picc, const uint16_t bl
 void NFCLayerV::probe_memory_layout(m5::nfc::v::PICC& picc)
 {
     uint8_t cc[8]{};
-    uint16_t got    = sizeof(cc);
-    const bool read = probe_read_block(picc, 0, cc, got);
+    uint16_t got       = sizeof(cc);
+    const bool read_ok = probe_read_block(picc, 0, cc, got);
 
     // One block came back, so its length gives the block size away
     if (!picc.block_size) {
-        if (!read) {
+        if (!read_ok) {
             M5_LIB_LOGW("Could not read block 0; assuming %u byte blocks", DEFAULT_BLOCK_SIZE);
         }
-        picc.block_size = read ? static_cast<uint8_t>(got) : DEFAULT_BLOCK_SIZE;
+        picc.block_size = read_ok ? static_cast<uint8_t>(got) : DEFAULT_BLOCK_SIZE;
     }
 
     if (picc.blocks) {
@@ -709,7 +727,7 @@ void NFCLayerV::probe_memory_layout(m5::nfc::v::PICC& picc)
     // eight when MLEN needs more room than one byte, which it signals by leaving the short MLEN
     // zero. The second half then lives in the next block unless the blocks are big enough to hold
     // it all. MLEN measures the memory in units of 8 bytes (NFC Forum T5T 4.3.1.17).
-    uint16_t cc_len = read ? got : 0;
+    uint16_t cc_len = read_ok ? got : 0;
     if (cc_len >= 4 && (cc[0] == 0xE1 || cc[0] == 0xE2) && !cc[2] && cc_len < sizeof(cc)) {
         uint16_t more = sizeof(cc) - cc_len;
         if (probe_read_block(picc, 1, cc + cc_len, more)) {
@@ -785,11 +803,28 @@ bool NFCLayerV::dump_all()
     printf("%.*s\n", block_size * 3 + 11, dump_header);
     printf("%.*s\n", block_size * 3 + 11, dump_line);
 
-    bool ret{true};
+    // A block the PICC refuses is not a failure of the dump: a protected area answers nothing while
+    // the rest of the memory reads out fine, and the count below says how much was missed. Only a run
+    // that had to give up, or one the PICC never answered at all, is a failure
+    uint16_t unanswered{};
+    uint16_t run{};
+    bool gave_up{};
     for (uint16_t block = 0; block < blocks; ++block) {
-        ret &= dump_block(block);
+        if (dump_block(block)) {
+            run = 0;
+            continue;
+        }
+        ++unanswered;
+        if (++run >= DUMP_UNANSWERED_LIMIT) {
+            printf("Gave up at block %u: %u blocks in a row went unanswered\n", block, run);
+            gave_up = true;
+            break;
+        }
     }
-    return ret;
+    if (unanswered) {
+        printf("%u of %u blocks went unanswered\n", unanswered, blocks);
+    }
+    return !gave_up && unanswered < blocks;
 }
 
 bool NFCLayerV::dump_block(const uint16_t block)
