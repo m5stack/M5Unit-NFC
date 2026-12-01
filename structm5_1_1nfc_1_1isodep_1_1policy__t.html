@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -127,7 +127,7 @@ uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>wtx_max_ms</b> {}
 <tr class="separator:a60130450d56f34836f97e535d8b4f4ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9a1d41df55ddfdcb50b4f31af44ec1db" id="r_a9a1d41df55ddfdcb50b4f31af44ec1db"><td class="memItemLeft" align="right" valign="top"><a id="a9a1d41df55ddfdcb50b4f31af44ec1db" name="a9a1d41df55ddfdcb50b4f31af44ec1db"></a>
 uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>max_retries</b> {}</td></tr>
-<tr class="memdesc:a9a1d41df55ddfdcb50b4f31af44ec1db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of resends (0 = no resend) <br /></td></tr>
+<tr class="memdesc:a9a1d41df55ddfdcb50b4f31af44ec1db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of resends (0 = no resend). 255 allows up to 256 attempts. <br /></td></tr>
 <tr class="separator:a9a1d41df55ddfdcb50b4f31af44ec1db"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -171,7 +171,7 @@ uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>max_retries</b> {}
   <table class="params">
     <tr><td class="paramname">fwt</td><td>Frame waiting time in milliseconds </td></tr>
     <tr><td class="paramname">wtx</td><td>Upper bound for WTX extension in milliseconds </td></tr>
-    <tr><td class="paramname">retries</td><td>Number of resends </td></tr>
+    <tr><td class="paramname">retries</td><td>Number of resends (0 = no resend). 255 allows up to 256 attempts </td></tr>
   </table>
   </dd>
 </dl>

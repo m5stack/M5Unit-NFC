@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -163,6 +163,7 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ndef::TagBi
 <tr class="separator:a5716a98da0909374b245e22ea5b4bfed"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a26b5a7c33d4862552d0a1fb2929874d0" id="r_a26b5a7c33d4862552d0a1fb2929874d0"><td class="memItemLeft" align="right" valign="top"><a id="a26b5a7c33d4862552d0a1fb2929874d0" name="a26b5a7c33d4862552d0a1fb2929874d0"></a>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ndef::type4::FileControlTagBits</b> = uint8_t</td></tr>
+<tr class="memdesc:a26b5a7c33d4862552d0a1fb2929874d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">File control <a class="el" href="classm5_1_1nfc_1_1ndef_1_1_t_l_v.html" title="NDEF TLV container.">TLV</a> tag bit group for <a class="el" href="namespacetype4.html" title="For NDEF Type4.">type4</a>. <br /></td></tr>
 <tr class="separator:a26b5a7c33d4862552d0a1fb2929874d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
@@ -262,15 +263,15 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ndef
 <tr class="memdesc:a06ad435246f351420fd0f90c562870ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get string of the URI IDC. <br /></td></tr>
 <tr class="separator:a06ad435246f351420fd0f90c562870ea"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a86bd0803acf1015a7d96aafbdad41098" id="r_a86bd0803acf1015a7d96aafbdad41098"><td class="memItemLeft" align="right" valign="top"><a id="a86bd0803acf1015a7d96aafbdad41098" name="a86bd0803acf1015a7d96aafbdad41098"></a>
-constexpr FileControlTagBits&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ndef::type4::fc_to_fcbit</b> (const <a class="el" href="#a3d88baf2d1668d0f00d9c5a2397f9c2f">FileControlTag</a> t)</td></tr>
+constexpr <a class="el" href="#a26b5a7c33d4862552d0a1fb2929874d0">FileControlTagBits</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ndef::type4::fc_to_fcbit</b> (const <a class="el" href="#a3d88baf2d1668d0f00d9c5a2397f9c2f">FileControlTag</a> t)</td></tr>
 <tr class="memdesc:a86bd0803acf1015a7d96aafbdad41098"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tag to TagBit. <br /></td></tr>
 <tr class="separator:a86bd0803acf1015a7d96aafbdad41098"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a05083607dc86b03cc5e3d77b1f19cb4e" id="r_a05083607dc86b03cc5e3d77b1f19cb4e"><td class="memTemplParams" colspan="2">template&lt;typename... T&gt; </td></tr>
-<tr class="memitem:a05083607dc86b03cc5e3d77b1f19cb4e"><td class="memTemplItemLeft" align="right" valign="top">constexpr FileControlTagBits&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a05083607dc86b03cc5e3d77b1f19cb4e">m5::nfc::ndef::type4::make_fc_bits</a> (T... fcs)</td></tr>
+<tr class="memitem:a05083607dc86b03cc5e3d77b1f19cb4e"><td class="memTemplItemLeft" align="right" valign="top">constexpr <a class="el" href="#a26b5a7c33d4862552d0a1fb2929874d0">FileControlTagBits</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a05083607dc86b03cc5e3d77b1f19cb4e">m5::nfc::ndef::type4::make_fc_bits</a> (T... fcs)</td></tr>
 <tr class="memdesc:a05083607dc86b03cc5e3d77b1f19cb4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make FileControlBit from FileControlTag.  <br /></td></tr>
 <tr class="separator:a05083607dc86b03cc5e3d77b1f19cb4e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab13a263b697300c0277d96271748c4ff" id="r_ab13a263b697300c0277d96271748c4ff"><td class="memItemLeft" align="right" valign="top"><a id="ab13a263b697300c0277d96271748c4ff" name="ab13a263b697300c0277d96271748c4ff"></a>
-constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ndef::type4::contains_file_control_tag</b> (const FileControlTagBits tb, const <a class="el" href="#a3d88baf2d1668d0f00d9c5a2397f9c2f">FileControlTag</a> t)</td></tr>
+constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ndef::type4::contains_file_control_tag</b> (const <a class="el" href="#a26b5a7c33d4862552d0a1fb2929874d0">FileControlTagBits</a> tb, const <a class="el" href="#a3d88baf2d1668d0f00d9c5a2397f9c2f">FileControlTag</a> t)</td></tr>
 <tr class="memdesc:ab13a263b697300c0277d96271748c4ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether FileControlTagBits contains given FileControl. <br /></td></tr>
 <tr class="separator:ab13a263b697300c0277d96271748c4ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -300,11 +301,11 @@ constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc
 <tr class="memdesc:ad001c38bd008a9626042aea6a4ee9f7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISO EF FID for NDEF file. <br /></td></tr>
 <tr class="separator:ad001c38bd008a9626042aea6a4ee9f7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6d08bca1d9560291af41563234874bc7" id="r_a6d08bca1d9560291af41563234874bc7"><td class="memItemLeft" align="right" valign="top"><a id="a6d08bca1d9560291af41563234874bc7" name="a6d08bca1d9560291af41563234874bc7"></a>
-constexpr FileControlTagBits&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ndef::type4::fcBitsAll</b> = <a class="el" href="#a05083607dc86b03cc5e3d77b1f19cb4e">make_fc_bits</a>(<a class="el" href="#a3d88baf2d1668d0f00d9c5a2397f9c2fa4c2a8fe7eaf24721cc7a9f0175115bd4">FileControlTag::Message</a>, <a class="el" href="#a3d88baf2d1668d0f00d9c5a2397f9c2fa03fe683ef28b9ddfe7f658a0f4b3b80e">FileControlTag::Proprietary</a>)</td></tr>
+constexpr <a class="el" href="#a26b5a7c33d4862552d0a1fb2929874d0">FileControlTagBits</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ndef::type4::fcBitsAll</b> = <a class="el" href="#a05083607dc86b03cc5e3d77b1f19cb4e">make_fc_bits</a>(<a class="el" href="#a3d88baf2d1668d0f00d9c5a2397f9c2fa4c2a8fe7eaf24721cc7a9f0175115bd4">FileControlTag::Message</a>, <a class="el" href="#a3d88baf2d1668d0f00d9c5a2397f9c2fa03fe683ef28b9ddfe7f658a0f4b3b80e">FileControlTag::Proprietary</a>)</td></tr>
 <tr class="memdesc:a6d08bca1d9560291af41563234874bc7"><td class="mdescLeft">&#160;</td><td class="mdescRight">All fcs. <br /></td></tr>
 <tr class="separator:a6d08bca1d9560291af41563234874bc7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8556c520132d5996602b4b3815d0107e" id="r_a8556c520132d5996602b4b3815d0107e"><td class="memItemLeft" align="right" valign="top"><a id="a8556c520132d5996602b4b3815d0107e" name="a8556c520132d5996602b4b3815d0107e"></a>
-constexpr FileControlTagBits&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ndef::type4::fcBitsMessage</b> = <a class="el" href="#a05083607dc86b03cc5e3d77b1f19cb4e">make_fc_bits</a>(<a class="el" href="#a3d88baf2d1668d0f00d9c5a2397f9c2fa4c2a8fe7eaf24721cc7a9f0175115bd4">FileControlTag::Message</a>)</td></tr>
+constexpr <a class="el" href="#a26b5a7c33d4862552d0a1fb2929874d0">FileControlTagBits</a>&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ndef::type4::fcBitsMessage</b> = <a class="el" href="#a05083607dc86b03cc5e3d77b1f19cb4e">make_fc_bits</a>(<a class="el" href="#a3d88baf2d1668d0f00d9c5a2397f9c2fa4c2a8fe7eaf24721cc7a9f0175115bd4">FileControlTag::Message</a>)</td></tr>
 <tr class="memdesc:a8556c520132d5996602b4b3815d0107e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Message only. <br /></td></tr>
 <tr class="separator:a8556c520132d5996602b4b3815d0107e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr><td colspan="2"><div class="groupHeader">CapabilityContainer</div></td></tr>

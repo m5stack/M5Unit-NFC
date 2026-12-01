@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -101,6 +101,7 @@ $(function(){initNavTree('classm5_1_1unit_1_1_unit_s_t25_r3916.html',''); initRe
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
+<a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="#friends">Friends</a> &#124;
 <a href="classm5_1_1unit_1_1_unit_s_t25_r3916-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">m5::unit::UnitST25R3916 Class Reference</div></div>
@@ -138,6 +139,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae18777283efe5d2fdd1155ddd020de48" id="r_ae18777283efe5d2fdd1155ddd020de48"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae18777283efe5d2fdd1155ddd020de48">update</a> (const bool force=false) override</td></tr>
 <tr class="memdesc:ae18777283efe5d2fdd1155ddd020de48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the unit state.  <br /></td></tr>
 <tr class="separator:ae18777283efe5d2fdd1155ddd020de48"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a54683a7468ab578dbbbff802478213e5" id="r_a54683a7468ab578dbbbff802478213e5"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54683a7468ab578dbbbff802478213e5">updateFailedCount</a> () const</td></tr>
+<tr class="memdesc:a54683a7468ab578dbbbff802478213e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of interrupt polls in <a class="el" href="#ae18777283efe5d2fdd1155ddd020de48" title="Update the unit state.">update()</a> that failed.  <br /></td></tr>
+<tr class="separator:a54683a7468ab578dbbbff802478213e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac3814eadfaf2a9a941dcce095919d832" id="r_ac3814eadfaf2a9a941dcce095919d832"><td class="memItemLeft" align="right" valign="top"><a class="el" href="nfc_8hpp.html#a5e5f58799f82b1611c0309f953cc2c6f">m5::nfc::NFC</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3814eadfaf2a9a941dcce095919d832">NFCMode</a> () const</td></tr>
 <tr class="memdesc:ac3814eadfaf2a9a941dcce095919d832"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the current operating mode.  <br /></td></tr>
 <tr class="separator:ac3814eadfaf2a9a941dcce095919d832"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -172,7 +176,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>dumpRegister</b> ()</
 <tr class="memdesc:a6af0ec856808713241824480ff85abf7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the initiator operation mode and transition to initiator mode.  <br /></td></tr>
 <tr class="separator:a6af0ec856808713241824480ff85abf7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a189474854e43bdc2181ddf3deb50bfd6" id="r_a189474854e43bdc2181ddf3deb50bfd6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a189474854e43bdc2181ddf3deb50bfd6">writeTargetOperationMode</a> (const <a class="el" href="_s_t25_r3916__definition_8hpp.html#a7d85ed3cdee95b0eab2dff6373824137">st25r3916::TargetOperationMode</a> mode, const uint8_t optional=0)</td></tr>
-<tr class="memdesc:a189474854e43bdc2181ddf3deb50bfd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the initiator operation mode and transition to target mode.  <br /></td></tr>
+<tr class="memdesc:a189474854e43bdc2181ddf3deb50bfd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write the target operation mode and transition to target mode.  <br /></td></tr>
 <tr class="separator:a189474854e43bdc2181ddf3deb50bfd6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a87cba17683c2f98573cda17304e77268" id="r_a87cba17683c2f98573cda17304e77268"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87cba17683c2f98573cda17304e77268">writeBitrate</a> (const <a class="el" href="nfc_8hpp.html#a6e4ec7792513939bffd3f557b917d326">m5::nfc::Bitrate</a> tx, const <a class="el" href="nfc_8hpp.html#a6e4ec7792513939bffd3f557b917d326">m5::nfc::Bitrate</a> rx)</td></tr>
 <tr class="memdesc:a87cba17683c2f98573cda17304e77268"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the bitrate for TX/RX.  <br /></td></tr>
@@ -693,9 +697,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>dumpRegister</b> ()</
 <tr class="memdesc:ad8ec70245d36b1be5d23872eeb17474e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable the Field to begin supplying power to the PICC and start communication.  <br /></td></tr>
 <tr class="separator:ad8ec70245d36b1be5d23872eeb17474e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr><td colspan="2"><div class="groupHeader">NFC-A</div></td></tr>
-<tr class="memitem:a18125d3b48e993789bdb5e0fbef8085a" id="r_a18125d3b48e993789bdb5e0fbef8085a"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18125d3b48e993789bdb5e0fbef8085a">nfcaTransceive</a> (uint8_t *rx, uint16_t &amp;rx_len, const uint8_t *tx, const uint16_t tx_len, const uint32_t timeout_ms, const uint16_t min_rx_len=0)</td></tr>
-<tr class="memdesc:a18125d3b48e993789bdb5e0fbef8085a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transceive.  <br /></td></tr>
-<tr class="separator:a18125d3b48e993789bdb5e0fbef8085a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2d9fab50a6214507bf811f3c8a740bde" id="r_a2d9fab50a6214507bf811f3c8a740bde"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d9fab50a6214507bf811f3c8a740bde">nfcaTransceive</a> (uint8_t *rx, uint16_t &amp;rx_len, const uint8_t *tx, const uint16_t tx_len, const uint32_t timeout_ms, const uint16_t min_rx_len=0)</td></tr>
+<tr class="memdesc:a2d9fab50a6214507bf811f3c8a740bde"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transceive.  <br /></td></tr>
+<tr class="separator:a2d9fab50a6214507bf811f3c8a740bde"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a936ca379b6f45afcdae154651a90f87d" id="r_a936ca379b6f45afcdae154651a90f87d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a936ca379b6f45afcdae154651a90f87d">nfcaTransmit</a> (const uint8_t *tx, const uint16_t tx_len, const uint32_t timeout_ms)</td></tr>
 <tr class="memdesc:a936ca379b6f45afcdae154651a90f87d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transmit raw bytes (no receive)  <br /></td></tr>
 <tr class="separator:a936ca379b6f45afcdae154651a90f87d"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -931,6 +935,12 @@ Static Protected Member Functions</h2></td></tr>
 <tr class="memitem:ad011801cf54fd4fc31ac8f810e003aa3" id="r_ad011801cf54fd4fc31ac8f810e003aa3"><td class="memItemLeft" align="right" valign="top"><a id="ad011801cf54fd4fc31ac8f810e003aa3" name="ad011801cf54fd4fc31ac8f810e003aa3"></a>
 static void IRAM_ATTR&#160;</td><td class="memItemRight" valign="bottom"><b>on_irq</b> (void *arg)</td></tr>
 <tr class="separator:ad011801cf54fd4fc31ac8f810e003aa3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
+Protected Attributes</h2></td></tr>
+<tr class="memitem:ad61366bfc89edfd28c9b4689ab6279af" id="r_ad61366bfc89edfd28c9b4689ab6279af"><td class="memItemLeft" align="right" valign="top"><a id="ad61366bfc89edfd28c9b4689ab6279af" name="ad61366bfc89edfd28c9b4689ab6279af"></a>
+volatile uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>_stored_irq</b> {}</td></tr>
+<tr class="separator:ad61366bfc89edfd28c9b4689ab6279af"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
@@ -1458,10 +1468,10 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <p>Receive raw bytes (no transmit) </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">rx</td><td>Receive buffer </td></tr>
-    <tr><td class="paramname">[in/out]</td><td>rx_len in:Size of receive buffer out:actual read size </td></tr>
-    <tr><td class="paramname">timeout_ms</td><td>Timeout(ms) </td></tr>
-    <tr><td class="paramname">min_rx_len</td><td>Minimum expected receive bytes </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">rx</td><td>Receive buffer </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:Size of receive buffer out:actual read size </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>Timeout(ms) </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">min_rx_len</td><td>Minimum expected receive bytes </td></tr>
   </table>
   </dd>
 </dl>
@@ -1567,14 +1577,14 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 
 </div>
 </div>
-<a id="a18125d3b48e993789bdb5e0fbef8085a" name="a18125d3b48e993789bdb5e0fbef8085a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a18125d3b48e993789bdb5e0fbef8085a">&#9670;&#160;</a></span>nfcaTransceive()</h2>
+<a id="a2d9fab50a6214507bf811f3c8a740bde" name="a2d9fab50a6214507bf811f3c8a740bde"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d9fab50a6214507bf811f3c8a740bde">&#9670;&#160;</a></span>nfcaTransceive()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint32_t m5::unit::UnitST25R3916::nfcaTransceive </td>
+          <td class="memname">bool m5::unit::UnitST25R3916::nfcaTransceive </td>
           <td>(</td>
           <td class="paramtype">uint8_t *</td>          <td class="paramname"><span class="paramname"><em>rx</em></span>, </td>
         </tr>
@@ -1609,22 +1619,16 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <p>Transceive. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">rx</td><td>Receive buffer </td></tr>
-    <tr><td class="paramname">[in/out]</td><td>rx_len in:Size of receive buffer out:actual read size </td></tr>
-    <tr><td class="paramname">tx</td><td>Send buffer </td></tr>
-    <tr><td class="paramname">tx_len</td><td>Size of send buffer </td></tr>
-    <tr><td class="paramname">timeout_ms</td><td>Timeout(ms) </td></tr>
-    <tr><td class="paramname">min_rx_len</td><td>Minimum expected receive bytes </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">rx</td><td>Receive buffer </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:Size of receive buffer out:actual read size </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">tx</td><td>Send buffer </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">tx_len</td><td>Size of send buffer </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>Timeout(ms) </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">min_rx_len</td><td>Minimum expected receive bytes </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="retval"><dt>Return values</dt><dd>
-  <table class="retval">
-    <tr><td class="paramname">==</td><td>0 Failed </td></tr>
-    <tr><td class="paramname">!=</td><td>0 Upper 16 bits: Number of bits read Lower 16 bits: Number of bytes read </td></tr>
-  </table>
-  </dd>
-</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if successful </dd></dl>
 
 </div>
 </div>
@@ -1764,8 +1768,9 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">rx</td><td>Receive buffer </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">[in/out]</td><td>rx_len in:Size of receive buffer out:actual read size </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:Size of receive buffer out:actual read size </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>Timeout(ms) </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">min_rx_len</td><td>Minimum expected receive bytes </td></tr>
   </table>
   </dd>
 </dl>
@@ -1816,10 +1821,11 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">rx</td><td>Receive buffer </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">[in/out]</td><td>rx_len in:Size of receive buffer out:actual read size </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:Size of receive buffer out:actual read size </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">tx</td><td>Send buffer </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">tx_len</td><td>Size of send buffer </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>Timeout(ms) </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">min_rx_len</td><td>Minimum expected receive bytes </td></tr>
   </table>
   </dd>
 </dl>
@@ -1928,8 +1934,9 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">rx</td><td>Receive buffer </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">[in/out]</td><td>rx_len in:Size of receive buffer out:actual read size </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:Size of receive buffer out:actual read size </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>Timeout(ms) </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">min_rx_len</td><td>Minimum expected receive bytes </td></tr>
   </table>
   </dd>
 </dl>
@@ -1980,10 +1987,11 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">rx</td><td>Receive buffer </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">[in/out]</td><td>rx_len in:Size of receive buffer out:actual read size </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:Size of receive buffer out:actual read size </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">tx</td><td>Send buffer </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">tx_len</td><td>Size of send buffer </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>Timeout(ms) </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">min_rx_len</td><td>Minimum expected receive bytes </td></tr>
   </table>
   </dd>
 </dl>
@@ -2089,7 +2097,7 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">rx</td><td>Receive buffer </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">[in/out]</td><td>rx_len in:Size of receive buffer out:actual read size </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:Size of receive buffer out:actual read size </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>Timeout(ms) </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">min_rx_len</td><td>Minimum expected receive bytes </td></tr>
   </table>
@@ -2147,7 +2155,7 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">rx</td><td>Receive buffer </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">[in/out]</td><td>rx_len in:Size of receive buffer out:actual read size </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:Size of receive buffer out:actual read size </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">tx</td><td>Send buffer </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">tx_bytes</td><td>Size of send buffer </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>Timeout(ms) </td></tr>
@@ -3051,7 +3059,7 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if successful </dd></dl>
-<dl class="section warning"><dt>Warning</dt><dd>After Main interrupt register has been read, its content is set to 0 </dd></dl>
+<dl class="section warning"><dt>Warning</dt><dd>Reading this register clears its content </dd></dl>
 
 </div>
 </div>
@@ -3150,7 +3158,7 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <p>Read from FIFO. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">actual</td><td>Actual read size </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">actual</td><td>Number of bytes placed in buf </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">buf</td><td>Buffer </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">buf_size</td><td>Buffer size </td></tr>
   </table>
@@ -3159,10 +3167,11 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <dl class="retval"><dt>Return values</dt><dd>
   <table class="retval">
     <tr><td class="paramname">==</td><td>0 Failed </td></tr>
-    <tr><td class="paramname">!=</td><td>0 Upper 16 bits: Number of bits read Lower 16 bits: Number of bytes read </td></tr>
+    <tr><td class="paramname">!=</td><td>0 What the FIFO held before the read: upper 16 bits the bits of its last byte if that byte was incomplete, lower 16 bits its byte count </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section note"><dt>Note</dt><dd>The byte count is what the FIFO held, not what was read. They differ once buf_size is the smaller of the two, and the FIFO count also covers the CRC the chip appends. Read sizes come from actual </dd></dl>
 
 </div>
 </div>
@@ -5453,10 +5462,39 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <p>Update the unit state. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">force</td><td>Force update regardless of internal interval </td></tr>
+    <tr><td class="paramname">force</td><td>Poll the interrupts even if <a class="el" href="structm5_1_1unit_1_1_unit_s_t25_r3916_1_1config__t.html#a488ab7765e439f53b0c388e761914011" title="Shortest gap between two interrupt polls in update(), in milliseconds.">config_t::update_interval_ms</a> has not elapsed </td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a54683a7468ab578dbbbff802478213e5" name="a54683a7468ab578dbbbff802478213e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54683a7468ab578dbbbff802478213e5">&#9670;&#160;</a></span>updateFailedCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t m5::unit::UnitST25R3916::updateFailedCount </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Number of interrupt polls in <a class="el" href="#ae18777283efe5d2fdd1155ddd020de48" title="Update the unit state.">update()</a> that failed. </p>
+<dl class="section return"><dt>Returns</dt><dd>Failed poll count since <a class="el" href="#a9de3159aeb5ff74abe3725792815e032" title="Initialize the unit.">begin()</a> </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>A failed poll loses nothing by itself: the chip holds each interrupt bit until it is read, so the next poll picks it up. A count that climbs says the I2C bus is unreliable </dd></dl>
 
 </div>
 </div>
@@ -6811,7 +6849,7 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">bytes</td><td>Number of full bytes to be transmitted </td></tr>
-    <tr><td class="paramname">afterBytes</td><td>Number of bits to transmit after the last full byte </td></tr>
+    <tr><td class="paramname">bits</td><td>Number of bits to transmit after the last full byte </td></tr>
   </table>
   </dd>
 </dl>
@@ -7781,8 +7819,8 @@ struct&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::ListenerST
       </table>
 </div><div class="memdoc">
 
-<p>Write the initiator operation mode and transition to target mode. </p>
-<p>writeModeDefinition </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Write the target operation mode and transition to target mode. </p>
+<dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">mode</td><td>TargetOperationMode </td></tr>
     <tr><td class="paramname">optional</td><td>Other setting bits </td></tr>

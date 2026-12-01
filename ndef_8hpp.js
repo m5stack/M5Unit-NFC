@@ -5,6 +5,7 @@ var ndef_8hpp =
     [ "m5::nfc::ndef::type4::FileControlTLV", "structm5_1_1nfc_1_1ndef_1_1type4_1_1_file_control_t_l_v.html", "structm5_1_1nfc_1_1ndef_1_1type4_1_1_file_control_t_l_v" ],
     [ "m5::nfc::ndef::type4::CapabilityContainer", "structm5_1_1nfc_1_1ndef_1_1type4_1_1_capability_container.html", "structm5_1_1nfc_1_1ndef_1_1type4_1_1_capability_container" ],
     [ "m5::nfc::ndef::type5::CapabilityContainer", "structm5_1_1nfc_1_1ndef_1_1type5_1_1_capability_container.html", null ],
+    [ "FileControlTagBits", "ndef_8hpp.html#a26b5a7c33d4862552d0a1fb2929874d0", null ],
     [ "TagBits", "ndef_8hpp.html#a5716a98da0909374b245e22ea5b4bfed", null ],
     [ "FileControlTag", "ndef_8hpp.html#a3d88baf2d1668d0f00d9c5a2397f9c2f", [
       [ "Message", "ndef_8hpp.html#a3d88baf2d1668d0f00d9c5a2397f9c2fa4c2a8fe7eaf24721cc7a9f0175115bd4", null ],

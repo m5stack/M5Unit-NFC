@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -128,36 +128,47 @@ Public Member Functions</h2></td></tr>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a9f5e52587b92e2c7f2b905b04b824ca9" id="r_a9f5e52587b92e2c7f2b905b04b824ca9"><td class="memItemLeft" align="right" valign="top"><a id="a9f5e52587b92e2c7f2b905b04b824ca9" name="a9f5e52587b92e2c7f2b905b04b824ca9"></a>
 uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>fsc</b> {}</td></tr>
+<tr class="memdesc:a9f5e52587b92e2c7f2b905b04b824ca9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frame Size for proximity Card: the largest frame the PICC can receive, prologue included. <br /></td></tr>
 <tr class="separator:a9f5e52587b92e2c7f2b905b04b824ca9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af363e625036dc6d9dd8143203ab8293d" id="r_af363e625036dc6d9dd8143203ab8293d"><td class="memItemLeft" align="right" valign="top"><a id="af363e625036dc6d9dd8143203ab8293d" name="af363e625036dc6d9dd8143203ab8293d"></a>
 uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>pcd_max_frame_tx</b> {}</td></tr>
+<tr class="memdesc:af363e625036dc6d9dd8143203ab8293d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Largest frame this reader will send, in bytes. <br /></td></tr>
 <tr class="separator:af363e625036dc6d9dd8143203ab8293d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae7a89ee74bbb4807c2bc20afa02bee3c" id="r_ae7a89ee74bbb4807c2bc20afa02bee3c"><td class="memItemLeft" align="right" valign="top"><a id="ae7a89ee74bbb4807c2bc20afa02bee3c" name="ae7a89ee74bbb4807c2bc20afa02bee3c"></a>
 uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>pcd_max_frame_rx</b> {}</td></tr>
+<tr class="memdesc:ae7a89ee74bbb4807c2bc20afa02bee3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Largest frame this reader will accept, in bytes. <br /></td></tr>
 <tr class="separator:ae7a89ee74bbb4807c2bc20afa02bee3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4b1df1d3f9ca471e085d6889532751b4" id="r_a4b1df1d3f9ca471e085d6889532751b4"><td class="memItemLeft" align="right" valign="top"><a id="a4b1df1d3f9ca471e085d6889532751b4" name="a4b1df1d3f9ca471e085d6889532751b4"></a>
 uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>fwt_ms</b> {100}</td></tr>
+<tr class="memdesc:a4b1df1d3f9ca471e085d6889532751b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frame waiting time: how long a response is waited for, in milliseconds. <br /></td></tr>
 <tr class="separator:a4b1df1d3f9ca471e085d6889532751b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0ed3833dca0a3721c2194b1c5f76647b" id="r_a0ed3833dca0a3721c2194b1c5f76647b"><td class="memItemLeft" align="right" valign="top"><a id="a0ed3833dca0a3721c2194b1c5f76647b" name="a0ed3833dca0a3721c2194b1c5f76647b"></a>
 uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>wtx_max_ms</b> {5000}</td></tr>
+<tr class="memdesc:a0ed3833dca0a3721c2194b1c5f76647b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Upper bound for the extension a PICC may ask for with an S(WTX), in milliseconds. <br /></td></tr>
 <tr class="separator:a0ed3833dca0a3721c2194b1c5f76647b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae2fcae401ce9245a3a8dd9ea204807f5" id="r_ae2fcae401ce9245a3a8dd9ea204807f5"><td class="memItemLeft" align="right" valign="top"><a id="ae2fcae401ce9245a3a8dd9ea204807f5" name="ae2fcae401ce9245a3a8dd9ea204807f5"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>use_cid</b> {}</td></tr>
+<tr class="memdesc:ae2fcae401ce9245a3a8dd9ea204807f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Carry a CID byte in the prologue. <br /></td></tr>
 <tr class="separator:ae2fcae401ce9245a3a8dd9ea204807f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac756b5eafde06ab449a8730e570c551c" id="r_ac756b5eafde06ab449a8730e570c551c"><td class="memItemLeft" align="right" valign="top"><a id="ac756b5eafde06ab449a8730e570c551c" name="ac756b5eafde06ab449a8730e570c551c"></a>
 uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>cid</b> {}</td></tr>
+<tr class="memdesc:ac756b5eafde06ab449a8730e570c551c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Card IDentifier to send when use_cid is set (low 4 bits) <br /></td></tr>
 <tr class="separator:ac756b5eafde06ab449a8730e570c551c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afd4c1bb4e12100f3faa94ead76b1b78d" id="r_afd4c1bb4e12100f3faa94ead76b1b78d"><td class="memItemLeft" align="right" valign="top"><a id="afd4c1bb4e12100f3faa94ead76b1b78d" name="afd4c1bb4e12100f3faa94ead76b1b78d"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>use_nad</b> {}</td></tr>
+<tr class="memdesc:afd4c1bb4e12100f3faa94ead76b1b78d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Carry a NAD byte in the prologue. <br /></td></tr>
 <tr class="separator:afd4c1bb4e12100f3faa94ead76b1b78d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7de9204f133c4387eb73ca689f75e344" id="r_a7de9204f133c4387eb73ca689f75e344"><td class="memItemLeft" align="right" valign="top"><a id="a7de9204f133c4387eb73ca689f75e344" name="a7de9204f133c4387eb73ca689f75e344"></a>
 uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>nad</b> {}</td></tr>
+<tr class="memdesc:a7de9204f133c4387eb73ca689f75e344"><td class="mdescLeft">&#160;</td><td class="mdescRight">Node ADdress to send when use_nad is set. <br /></td></tr>
 <tr class="separator:a7de9204f133c4387eb73ca689f75e344"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a504e322c41e57859e62fb256dbae2d4b" id="r_a504e322c41e57859e62fb256dbae2d4b"><td class="memItemLeft" align="right" valign="top"><a id="a504e322c41e57859e62fb256dbae2d4b" name="a504e322c41e57859e62fb256dbae2d4b"></a>
 uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>max_retries</b> {2}</td></tr>
+<tr class="memdesc:a504e322c41e57859e62fb256dbae2d4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of resends (0 = no resend). 255 allows up to 256 attempts. <br /></td></tr>
 <tr class="separator:a504e322c41e57859e62fb256dbae2d4b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a107057d686445cb49c3d4dd991e4b750" id="r_a107057d686445cb49c3d4dd991e4b750"><td class="memItemLeft" align="right" valign="top"><a id="a107057d686445cb49c3d4dd991e4b750" name="a107057d686445cb49c3d4dd991e4b750"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>rx_crc</b> {true}</td></tr>
+<tr class="memdesc:a107057d686445cb49c3d4dd991e4b750"><td class="mdescLeft">&#160;</td><td class="mdescRight">Strip the two trailing CRC bytes the layer hands back with a received frame. <br /></td></tr>
 <tr class="separator:a107057d686445cb49c3d4dd991e4b750"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>

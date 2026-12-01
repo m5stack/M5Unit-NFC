@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -189,6 +189,13 @@ constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::unit
 constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::unit::st25r3916::MAX_FIFO_DEPTH</b> {512}</td></tr>
 <tr class="memdesc:a23d8ebdc9efd6affca9566a3ad523108"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum FIFO depth. <br /></td></tr>
 <tr class="separator:a23d8ebdc9efd6affca9566a3ad523108"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a265896fadf5fc50efc516e70ec917362" id="r_a265896fadf5fc50efc516e70ec917362"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a265896fadf5fc50efc516e70ec917362">m5::unit::st25r3916::I2C_READ_CHUNK_DEFAULT</a> {128}</td></tr>
+<tr class="memdesc:a265896fadf5fc50efc516e70ec917362"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default for <a class="el" href="structm5_1_1unit_1_1_unit_s_t25_r3916_1_1config__t.html#a99ffd019e20b191a88dad5fb8a7f8170" title="Largest FIFO read issued in one I2C transaction, in bytes.">UnitST25R3916::config_t::i2c_read_chunk</a>, in bytes.  <br /></td></tr>
+<tr class="separator:a265896fadf5fc50efc516e70ec917362"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a72cf888b001469592e6513ddf7d74244" id="r_a72cf888b001469592e6513ddf7d74244"><td class="memItemLeft" align="right" valign="top"><a id="a72cf888b001469592e6513ddf7d74244" name="a72cf888b001469592e6513ddf7d74244"></a>
+constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::unit::st25r3916::I2C_READ_CHUNK_MIN</b> {32}</td></tr>
+<tr class="memdesc:a72cf888b001469592e6513ddf7d74244"><td class="mdescLeft">&#160;</td><td class="mdescRight">Smallest buffer Arduino's Wire accepts, and so the floor for i2c_read_chunk. <br /></td></tr>
+<tr class="separator:a72cf888b001469592e6513ddf7d74244"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac0315b1b993d78b2b50cbd4558386993" id="r_ac0315b1b993d78b2b50cbd4558386993"><td class="memItemLeft" align="right" valign="top"><a id="ac0315b1b993d78b2b50cbd4558386993" name="ac0315b1b993d78b2b50cbd4558386993"></a>
 constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::unit::st25r3916::PREFIX_SPACE_B</b> {(uint16_t)command::CMD_REGISTER_SPACEB_ACCESS &lt;&lt; 8}</td></tr>
 <tr class="separator:ac0315b1b993d78b2b50cbd4558386993"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -415,6 +422,32 @@ constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::uni
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>NRT register value </dd></dl>
+
+</div>
+</div>
+<h2 class="groupheader">Variable Documentation</h2>
+<a id="a265896fadf5fc50efc516e70ec917362" name="a265896fadf5fc50efc516e70ec917362"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a265896fadf5fc50efc516e70ec917362">&#9670;&#160;</a></span>I2C_READ_CHUNK_DEFAULT</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t m5::unit::st25r3916::I2C_READ_CHUNK_DEFAULT {128}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Default for UnitST25R3916::config_t::i2c_read_chunk, in bytes. </p>
+<p>Matches the buffer Arduino's Wire allocates unless the sketch changes it. The macro that holds the real value lives in Wire.h, which these headers do not reach, and TwoWire has no way to read the size back at run time, so the number is spelled out here instead. </p>
 
 </div>
 </div>

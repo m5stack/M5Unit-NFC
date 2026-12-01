@@ -1,7 +1,9 @@
 var classm5_1_1nfc_1_1_n_f_c_layer_v =
 [
+    [ "Adapter", "structm5_1_1nfc_1_1_n_f_c_layer_v_1_1_adapter.html", "structm5_1_1nfc_1_1_n_f_c_layer_v_1_1_adapter" ],
     [ "NFCLayerV", "classm5_1_1nfc_1_1_n_f_c_layer_v.html#adbaf2b94318fe72160c29d39f8152a78", null ],
     [ "NFCLayerV", "classm5_1_1nfc_1_1_n_f_c_layer_v.html#abe50cdfb8a0ccb75b7e3499477636e18", null ],
+    [ "NFCLayerV", "classm5_1_1nfc_1_1_n_f_c_layer_v.html#af1dc60b509ee7c089f2f87a0bbbbe487", null ],
     [ "activate", "classm5_1_1nfc_1_1_n_f_c_layer_v.html#aaddc0e4e632f6991267ffdffe68913f2", null ],
     [ "activatedPICC", "classm5_1_1nfc_1_1_n_f_c_layer_v.html#ad967723ec85d3aab6e535348aac36995", null ],
     [ "deactivate", "classm5_1_1nfc_1_1_n_f_c_layer_v.html#a5afa6b43399feb102a08f80f8d767b91", null ],

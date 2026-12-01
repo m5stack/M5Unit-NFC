@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -97,6 +97,7 @@ $(function(){initNavTree('classm5_1_1nfc_1_1_n_f_c_layer_a.html',''); initResiza
 
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
@@ -120,6 +121,12 @@ Inheritance diagram for m5::nfc::NFCLayerA:</div>
   </map>
 </div></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_a_1_1_adapter.html">Adapter</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Chip interface for NFC-A.  <a href="structm5_1_1nfc_1_1_n_f_c_layer_a_1_1_adapter.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a1b8e69b20db511e7d6d831503777cfff" id="r_a1b8e69b20db511e7d6d831503777cfff"><td class="memItemLeft" align="right" valign="top"><a id="a1b8e69b20db511e7d6d831503777cfff" name="a1b8e69b20db511e7d6d831503777cfff"></a>
@@ -138,6 +145,13 @@ Public Member Functions</h2></td></tr>
 &#160;</td><td class="memItemRight" valign="bottom"><b>NFCLayerA</b> (<a class="el" href="classm5_1_1unit_1_1_cap_s_t25_r3916.html">m5::unit::CapST25R3916</a> &amp;u)</td></tr>
 <tr class="memdesc:aab2ac769990a29e12b9258026060a7d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor with CapST25R3916 (SPI variant) <br /></td></tr>
 <tr class="separator:aab2ac769990a29e12b9258026060a7d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1ca987c2122e873569caee1767b115bf" id="r_a1ca987c2122e873569caee1767b115bf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1ca987c2122e873569caee1767b115bf">NFCLayerA</a> (std::unique_ptr&lt; <a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_a_1_1_adapter.html">Adapter</a> &gt; adapter)</td></tr>
+<tr class="memdesc:a1ca987c2122e873569caee1767b115bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor with a chip adapter.  <br /></td></tr>
+<tr class="separator:a1ca987c2122e873569caee1767b115bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5c59a6d1d6d9c37cf11b076092f88317" id="r_a5c59a6d1d6d9c37cf11b076092f88317"><td class="memItemLeft" align="right" valign="top"><a id="a5c59a6d1d6d9c37cf11b076092f88317" name="a5c59a6d1d6d9c37cf11b076092f88317"></a>
+virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~NFCLayerA</b> ()</td></tr>
+<tr class="memdesc:a5c59a6d1d6d9c37cf11b076092f88317"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor, which wipes any MIFARE Plus session keys it still holds. <br /></td></tr>
+<tr class="separator:a5c59a6d1d6d9c37cf11b076092f88317"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2865997fa2380a732230f9eb49a86a8c" id="r_a2865997fa2380a732230f9eb49a86a8c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2865997fa2380a732230f9eb49a86a8c">isActive</a> (const <a class="el" href="structm5_1_1nfc_1_1a_1_1_p_i_c_c.html">m5::nfc::a::PICC</a> &amp;picc) const</td></tr>
 <tr class="memdesc:a2865997fa2380a732230f9eb49a86a8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is the specified PICC currently active?  <br /></td></tr>
 <tr class="separator:a2865997fa2380a732230f9eb49a86a8c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -473,7 +487,43 @@ Protected Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Common interface layer for each chip of the NFC-A reader. </p>
-</div><h2 class="groupheader">Member Function Documentation</h2>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a1ca987c2122e873569caee1767b115bf" name="a1ca987c2122e873569caee1767b115bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ca987c2122e873569caee1767b115bf">&#9670;&#160;</a></span>NFCLayerA()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">m5::nfc::NFCLayerA::NFCLayerA </td>
+          <td>(</td>
+          <td class="paramtype">std::unique_ptr&lt; <a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_a_1_1_adapter.html">Adapter</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>adapter</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Constructor with a chip adapter. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">adapter</td><td><a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_a_1_1_adapter.html" title="Chip interface for NFC-A.">Adapter</a> that drives the chip </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>Lets a chip this library does not know about be used without editing this header. The layer takes ownership of the adapter </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>adapter must not be null </dd></dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
 <a id="a48ebe154a123b7213cb9783b6b0d24dd" name="a48ebe154a123b7213cb9783b6b0d24dd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a48ebe154a123b7213cb9783b6b0d24dd">&#9670;&#160;</a></span>activate()</h2>
 
@@ -700,7 +750,7 @@ To identify the type, call <a class="el" href="#aaae6d1f24bed2b0e6bb13697fd11a9e
 <p>Dump all blocks/files. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">key</td><td>MIFARE classic key for Classic </td></tr>
+    <tr><td class="paramname">mkey</td><td>MIFARE classic key for Classic </td></tr>
   </table>
   </dd>
 </dl>
@@ -727,13 +777,13 @@ To identify the type, call <a class="el" href="#aaae6d1f24bed2b0e6bb13697fd11a9e
 <p>Dump 1 block. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">addr</td><td>Block address </td></tr>
+    <tr><td class="paramname">block</td><td>Block address </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if successful </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>The sector to which the block belongs is dumped </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>The block must be authenticated if MIFARE classic/PlusS3 </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>The block must be authenticated if MIFARE Classic / Plus SL3 </dd></dl>
 
 </div>
 </div>
@@ -784,7 +834,7 @@ To identify the type, call <a class="el" href="#aaae6d1f24bed2b0e6bb13697fd11a9e
 <p>Identify the specified PICC type. </p>
 <p>Classification Based on AN10883 </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">[in/out]</td><td>picc PICC </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">picc</td><td>PICC </td></tr>
   </table>
   </dd>
 </dl>
@@ -1090,7 +1140,6 @@ The specified block must be a rechargeable value block </dd></dl>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">is_value_block</td><td>true if block is the value block </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">block</td><td>Block </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">key</td><td>MIFARE classic key </td></tr>
   </table>
   </dd>
 </dl>
@@ -1153,7 +1202,7 @@ The specified block must be a rechargeable value block </dd></dl>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">0   </td><td class="markdownTableBodyNone">0   </td><td class="markdownTableBodyNone">0   </td><td class="markdownTableBodyNone">keyA/B   </td><td class="markdownTableBodyNone">keyA/B   </td><td class="markdownTableBodyNone">keyA/B   </td><td class="markdownTableBodyNone">keyA/B   </td><td class="markdownTableBodyNone">transport configuration    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">0   </td><td class="markdownTableBodyNone">1   </td><td class="markdownTableBodyNone">0   </td><td class="markdownTableBodyNone">keyA/B   </td><td class="markdownTableBodyNone">never   </td><td class="markdownTableBodyNone">neve   </td><td class="markdownTableBodyNone">never   </td><td class="markdownTableBodyNone">read/write block    </td></tr>
+<td class="markdownTableBodyNone">0   </td><td class="markdownTableBodyNone">1   </td><td class="markdownTableBodyNone">0   </td><td class="markdownTableBodyNone">keyA/B   </td><td class="markdownTableBodyNone">never   </td><td class="markdownTableBodyNone">never   </td><td class="markdownTableBodyNone">never   </td><td class="markdownTableBodyNone">read/write block    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">1   </td><td class="markdownTableBodyNone">0   </td><td class="markdownTableBodyNone">0   </td><td class="markdownTableBodyNone">keyA/B   </td><td class="markdownTableBodyNone">keyB   </td><td class="markdownTableBodyNone">never   </td><td class="markdownTableBodyNone">never   </td><td class="markdownTableBodyNone">read/write block    </td></tr>
 <tr class="markdownTableRowEven">
@@ -1730,7 +1779,7 @@ Only PICC cards supporting NDEF are valid </dd></dl>
 
 <p>Reactivate the previously selected PICC. </p>
 <p>This function attempts to recover communication with the currently stored _activePICC when the PICC has entered the HALT state, for example due to a protocol error, timeout, or loss of RF field synchronization. Internally performs a WUPA (Wake-Up) followed by anti-collision and SELECT sequence using the last known PICC </p><dl class="section return"><dt>Returns</dt><dd>True if successful </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>A valid`_activePICC is stored (i.e., at least one PICC was previously activated) </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>A valid <code>_activePICC</code> is stored (i.e., at least one PICC was previously activated) </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Use this to recover from transient communication errors without performing a full REQA/detect cycle </dd></dl>
 
 </div>
@@ -1844,11 +1893,12 @@ Only PICC cards supporting NDEF are valid </dd></dl>
 </div><div class="memdoc">
 
 <p>Read any bytes from user area. </p>
-<p>Continue reading only the user area from the first block of the user area until rx_len is satisfied </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Continue reading only the user area from saddr until rx_len is satisfied </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">rx</td><td>Buffer </td></tr>
-    <tr><td class="paramname">[in/out]</td><td>rx_len in:buffer size, out:actual read size </td></tr>
-    <tr><td class="paramname">saddr</td><td>Reading start block/page address </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">rx</td><td>Buffer </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:buffer size, out:actual read size </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">saddr</td><td>Reading start block/page address </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">key</td><td>MIFARE classic key </td></tr>
   </table>
   </dd>
 </dl>
@@ -1890,10 +1940,10 @@ Only PICC cards supporting NDEF are valid </dd></dl>
 <p>Read any bytes from user area (MIFARE Plus SL3) </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">rx</td><td>Buffer </td></tr>
-    <tr><td class="paramname">[in/out]</td><td>rx_len in:buffer size, out:actual read size </td></tr>
-    <tr><td class="paramname">saddr</td><td>Reading start block address </td></tr>
-    <tr><td class="paramname">key</td><td>AES sector key (for MIFARE Plus SL3) </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">rx</td><td>Buffer </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:buffer size, out:actual read size </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">saddr</td><td>Reading start block address </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">key</td><td>AES sector key (for MIFARE Plus SL3) </td></tr>
   </table>
   </dd>
 </dl>
@@ -1963,7 +2013,8 @@ Only PICC cards supporting NDEF are valid </dd></dl>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if successful </dd></dl>
-<dl class="section warning"><dt>Warning</dt><dd>Only PICC supporting the FAST_READ command is possible </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>A PICC without FAST_READ costs a whole 16-byte block read, from which the page is taken </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>The block must be authenticated if MIFARE classic </dd></dl>
 
 </div>
 </div>
@@ -2379,11 +2430,12 @@ Only PICC cards supporting NDEF are valid </dd></dl>
 </div><div class="memdoc">
 
 <p>Write any bytes to user area. </p>
-<p>Continue writing only the user area from the first block of the user area until tx_len is satisfied </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Continue writing only the user area from saddr until tx_len is satisfied </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">saddr</td><td>Writing start block/page address </td></tr>
     <tr><td class="paramname">tx</td><td>Buffer </td></tr>
     <tr><td class="paramname">tx_len</td><td>buffer size </td></tr>
+    <tr><td class="paramname">key</td><td>MIFARE classic key </td></tr>
   </table>
   </dd>
 </dl>

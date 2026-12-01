@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -97,6 +97,7 @@ $(function(){initNavTree('classm5_1_1nfc_1_1_n_f_c_layer_f.html',''); initResiza
 
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
@@ -119,6 +120,12 @@ Inheritance diagram for m5::nfc::NFCLayerF:</div>
   </map>
 </div></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_f_1_1_adapter.html">Adapter</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Chip interface for NFC-F.  <a href="structm5_1_1nfc_1_1_n_f_c_layer_f_1_1_adapter.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:afe91dfb11410034b651d2cd7c460b799" id="r_afe91dfb11410034b651d2cd7c460b799"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe91dfb11410034b651d2cd7c460b799">NFCLayerF</a> (<a class="el" href="classm5_1_1unit_1_1_unit_s_t25_r3916.html">m5::unit::UnitST25R3916</a> &amp;u)</td></tr>
@@ -127,6 +134,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a92fc8915a2a676e0eb3cf0cfa9e9e6ff" id="r_a92fc8915a2a676e0eb3cf0cfa9e9e6ff"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92fc8915a2a676e0eb3cf0cfa9e9e6ff">NFCLayerF</a> (<a class="el" href="classm5_1_1unit_1_1_cap_s_t25_r3916.html">m5::unit::CapST25R3916</a> &amp;u)</td></tr>
 <tr class="memdesc:a92fc8915a2a676e0eb3cf0cfa9e9e6ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor with CapST25R3916 (SPI variant)  <br /></td></tr>
 <tr class="separator:a92fc8915a2a676e0eb3cf0cfa9e9e6ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae019e35ec142af0a3a5639bb0d81c558" id="r_ae019e35ec142af0a3a5639bb0d81c558"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae019e35ec142af0a3a5639bb0d81c558">NFCLayerF</a> (std::unique_ptr&lt; <a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_f_1_1_adapter.html">Adapter</a> &gt; adapter)</td></tr>
+<tr class="memdesc:ae019e35ec142af0a3a5639bb0d81c558"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor with a chip adapter.  <br /></td></tr>
+<tr class="separator:ae019e35ec142af0a3a5639bb0d81c558"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5de1bdcebe2ccdb11afce01c935dc02c" id="r_a5de1bdcebe2ccdb11afce01c935dc02c"><td class="memItemLeft" align="right" valign="top">virtual uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5de1bdcebe2ccdb11afce01c935dc02c">maximum_fifo_depth</a> () const override</td></tr>
 <tr class="memdesc:a5de1bdcebe2ccdb11afce01c935dc02c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum FIFO depth in bytes.  <br /></td></tr>
 <tr class="separator:a5de1bdcebe2ccdb11afce01c935dc02c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -329,7 +339,7 @@ Protected Attributes</h2></td></tr>
 <div class="textblock"><p>Common interface layer for each chip of the NFC-F reader. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="afe91dfb11410034b651d2cd7c460b799" name="afe91dfb11410034b651d2cd7c460b799"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afe91dfb11410034b651d2cd7c460b799">&#9670;&#160;</a></span>NFCLayerF() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afe91dfb11410034b651d2cd7c460b799">&#9670;&#160;</a></span>NFCLayerF() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -362,7 +372,7 @@ Protected Attributes</h2></td></tr>
 </div>
 </div>
 <a id="a92fc8915a2a676e0eb3cf0cfa9e9e6ff" name="a92fc8915a2a676e0eb3cf0cfa9e9e6ff"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a92fc8915a2a676e0eb3cf0cfa9e9e6ff">&#9670;&#160;</a></span>NFCLayerF() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a92fc8915a2a676e0eb3cf0cfa9e9e6ff">&#9670;&#160;</a></span>NFCLayerF() <span class="overload">[2/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -391,6 +401,41 @@ Protected Attributes</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="ae019e35ec142af0a3a5639bb0d81c558" name="ae019e35ec142af0a3a5639bb0d81c558"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae019e35ec142af0a3a5639bb0d81c558">&#9670;&#160;</a></span>NFCLayerF() <span class="overload">[3/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">m5::nfc::NFCLayerF::NFCLayerF </td>
+          <td>(</td>
+          <td class="paramtype">std::unique_ptr&lt; <a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_f_1_1_adapter.html">Adapter</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>adapter</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Constructor with a chip adapter. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">adapter</td><td><a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_f_1_1_adapter.html" title="Chip interface for NFC-F.">Adapter</a> that drives the chip </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>Lets a chip this library does not know about be used without editing this header. The layer takes ownership of the adapter </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>adapter must not be null </dd></dl>
 
 </div>
 </div>
@@ -573,8 +618,12 @@ Protected Attributes</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>True if detected </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>If a private code is specified, PICC that does not meet the conditions will not be detected </dd>
 <dd>
-private codes are OR matching </dd></dl>
-<dl class="section warning"><dt>Warning</dt><dd>Misclassification may occur depending on the distance between the reader and the PICC </dd></dl>
+private codes are OR matching </dd>
+<dd>
+time_slot governs the first poll only. Working out a card's format takes one poll per system code, and those always ask for a single slot </dd></dl>
+<dl class="section warning"><dt>Warning</dt><dd>With more than one PICC in the field, a format could in principle be read from the wrong one: a PICC that owns a system code the reported one lacks answers that poll by itself, and its answer cannot be told from a PICC answering for its own second system. Measured on 2026-11-11 with a Suica and a FeliCa Lite-S held together, every answer still landed on the PICC it belonged to, so this is a possibility rather than something seen </dd>
+<dd>
+Misclassification may occur depending on the distance between the reader and the PICC </dd></dl>
 
 </div>
 </div>
@@ -626,8 +675,12 @@ private codes are OR matching </dd></dl>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if detected </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>If a private code is specified, PICC that does not meet the conditions will not be detected </dd></dl>
-<dl class="section warning"><dt>Warning</dt><dd>Misclassification may occur depending on the distance between the reader and the PICC </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>If a private code is specified, PICC that does not meet the conditions will not be detected </dd>
+<dd>
+time_slot governs the first poll only. Working out a card's format takes one poll per system code, and those always ask for a single slot </dd></dl>
+<dl class="section warning"><dt>Warning</dt><dd>With more than one PICC in the field, a format could in principle be read from the wrong one: a PICC that owns a system code the reported one lacks answers that poll by itself, and its answer cannot be told from a PICC answering for its own second system. Measured on 2026-11-11 with a Suica and a FeliCa Lite-S held together, every answer still landed on the PICC it belonged to, so this is a possibility rather than something seen </dd>
+<dd>
+Misclassification may occur depending on the distance between the reader and the PICC </dd></dl>
 
 </div>
 </div>
@@ -673,7 +726,10 @@ private codes are OR matching </dd></dl>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if detected </dd></dl>
-<dl class="section warning"><dt>Warning</dt><dd>Misclassification may occur depending on the distance between the reader and the PICC </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>time_slot governs the first poll only. Working out a card's format takes one poll per system code, and those always ask for a single slot </dd></dl>
+<dl class="section warning"><dt>Warning</dt><dd>With more than one PICC in the field, a format could in principle be read from the wrong one: a PICC that owns a system code the reported one lacks answers that poll by itself, and its answer cannot be told from a PICC answering for its own second system. Measured on 2026-11-11 with a Suica and a FeliCa Lite-S held together, every answer still landed on the PICC it belonged to, so this is a possibility rather than something seen </dd>
+<dd>
+Misclassification may occur depending on the distance between the reader and the PICC </dd></dl>
 
 </div>
 </div>
@@ -1187,8 +1243,8 @@ Only PICC cards supporting NDEF are valid </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">rx</td><td>Buffer (At least 16 * block_num) </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">[in/out]</td><td>rx_len in:buffer size, out:actual read size </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">block</td><td>Target block array </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:buffer size, out:actual read size </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">block_list</td><td>Target block array </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">block_num</td><td>Number of block </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">service_code</td><td>Service code array </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">service_num</td><td>Number of service code </td></tr>
@@ -1225,10 +1281,10 @@ Only PICC cards supporting NDEF are valid </dd></dl>
 </div><div class="memdoc">
 
 <p>Read any bytes from user area. </p>
-<p>Continue reading only the user area from the first block of the user area until rx_len is satisfied </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Continue reading only the user area from sblock until rx_len is satisfied </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">rx</td><td>Buffer </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">[in/out]</td><td>rx_len in:buffer size, out:actual read size </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_len</td><td>in:buffer size, out:actual read size </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">sblock</td><td>Block to start reading </td></tr>
   </table>
   </dd>
@@ -1401,7 +1457,7 @@ Only PICC cards supporting NDEF are valid </dd></dl>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if successful </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>internalAuthentication </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd><a class="el" href="#ad82b91839ba166ddf3436bf778c53ca2" title="Internal authentication.">internalAuthenticate()</a> </dd></dl>
 
 </div>
 </div>
@@ -1501,11 +1557,12 @@ Only PICC cards supporting NDEF are valid </dd></dl>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">key_version</td><td>Key version array (at least node_num) </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">node_code</td><td>Node code array </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">node_num</td><td>Number of node_code </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">node_num</td><td>Number of node_code (1 to FELICA_MAX_NODES) </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if successful </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>node_num must not exceed FELICA_MAX_NODES; a larger count is rejected without communicating, because its response time would outrun what a poller has to support </dd></dl>
 <dl class="section warning"><dt>Warning</dt><dd>FeliCa Standard only </dd></dl>
 
 </div>
@@ -1654,7 +1711,7 @@ Only PICC cards supporting NDEF are valid </dd></dl>
 </div><div class="memdoc">
 
 <p>Write any bytes to user area. </p>
-<p>Continue writing only the user area from the first block of the user area until tx_len is satisfied </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Continue writing only the user area from sblock until tx_len is satisfied </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">sblock</td><td>Block to start writing </td></tr>
     <tr><td class="paramname">tx</td><td>Buffer </td></tr>

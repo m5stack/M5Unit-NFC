@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -289,6 +289,9 @@ constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc:
 <tr class="memitem:ad8b76fb3bd5333b82c0f06d99649c782" id="r_ad8b76fb3bd5333b82c0f06d99649c782"><td class="memItemLeft" align="right" valign="top"><a id="ad8b76fb3bd5333b82c0f06d99649c782" name="ad8b76fb3bd5333b82c0f06d99649c782"></a>
 constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::f::FELICA_MAX_BLOCKS</b> {8}</td></tr>
 <tr class="separator:ad8b76fb3bd5333b82c0f06d99649c782"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa460702bd8fbcccc1eec4bb8b41b1689" id="r_aa460702bd8fbcccc1eec4bb8b41b1689"><td class="memItemLeft" align="right" valign="top">constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa460702bd8fbcccc1eec4bb8b41b1689">m5::nfc::f::FELICA_MAX_NODES</a> {32}</td></tr>
+<tr class="memdesc:aa460702bd8fbcccc1eec4bb8b41b1689"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum number of nodes a single Request Service may ask about.  <br /></td></tr>
+<tr class="separator:aa460702bd8fbcccc1eec4bb8b41b1689"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a97741f1cdb820eba3c5e00afa16c252b" id="r_a97741f1cdb820eba3c5e00afa16c252b"><td class="memItemLeft" align="right" valign="top"><a id="a97741f1cdb820eba3c5e00afa16c252b" name="a97741f1cdb820eba3c5e00afa16c252b"></a>
 constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::f::FELICA_PT_MEMORY_SIZE</b> {21}</td></tr>
 <tr class="separator:a97741f1cdb820eba3c5e00afa16c252b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -300,7 +303,8 @@ constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc:
 <tr class="memdesc:a176ca359915e98e7a987f4653a4c7b2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Length of a Read Without Encryption answer up to the first block, length byte included. <br /></td></tr>
 <tr class="separator:a176ca359915e98e7a987f4653a4c7b2f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a27fe04ec4777c18eab48986c15fe35f2" id="r_a27fe04ec4777c18eab48986c15fe35f2"><td class="memItemLeft" align="right" valign="top"><a id="a27fe04ec4777c18eab48986c15fe35f2" name="a27fe04ec4777c18eab48986c15fe35f2"></a>
-constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::f::FELICA_MAX_PACKET_LENGTH_REQUEST_SERVICE</b> {1 + 8 + 1 + 2 * 255}</td></tr>
+constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::f::FELICA_MAX_PACKET_LENGTH_REQUEST_SERVICE</b> {1 + 8 + 1 + 2 * <a class="el" href="#aa460702bd8fbcccc1eec4bb8b41b1689">FELICA_MAX_NODES</a>}</td></tr>
+<tr class="memdesc:a27fe04ec4777c18eab48986c15fe35f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Longest Request Service packet the spec allows, length byte excluded: command code, IDm, node count and the node code list of FELICA_MAX_NODES entries. <br /></td></tr>
 <tr class="separator:a27fe04ec4777c18eab48986c15fe35f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abc64d7727c961d9ce3bb915c50ab7817" id="r_abc64d7727c961d9ce3bb915c50ab7817"><td class="memItemLeft" align="right" valign="top"><a id="abc64d7727c961d9ce3bb915c50ab7817" name="abc64d7727c961d9ce3bb915c50ab7817"></a>
 constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>m5::nfc::f::FELICA_MAX_PACKET_LENGTH_REQUEST_RESPONSE</b> {1 + 8 + 1}</td></tr>
@@ -1474,6 +1478,31 @@ constexpr <a class="el" href="#aae6a013f27fd62f19dfdd6959ed679e9">Format</a>&#16
 </div>
 </div>
 <h2 class="groupheader">Variable Documentation</h2>
+<a id="aa460702bd8fbcccc1eec4bb8b41b1689" name="aa460702bd8fbcccc1eec4bb8b41b1689"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa460702bd8fbcccc1eec4bb8b41b1689">&#9670;&#160;</a></span>FELICA_MAX_NODES</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t m5::nfc::f::FELICA_MAX_NODES {32}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Maximum number of nodes a single Request Service may ask about. </p>
+<dl class="section note"><dt>Note</dt><dd>The FeliCa spec caps this at 32, which puts its worst-case response time at about 5.1 s, the timeout a poller is required to support </dd></dl>
+
+</div>
+</div>
 <a id="a826f0b02bdb00fafe162f52e5a90c7c4" name="a826f0b02bdb00fafe162f52e5a90c7c4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a826f0b02bdb00fafe162f52e5a90c7c4">&#9670;&#160;</a></span>KEY_VERIOSN_NONE</h2>
 

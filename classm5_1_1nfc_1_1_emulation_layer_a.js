@@ -1,5 +1,6 @@
 var classm5_1_1nfc_1_1_emulation_layer_a =
 [
+    [ "Adapter", "structm5_1_1nfc_1_1_emulation_layer_a_1_1_adapter.html", "structm5_1_1nfc_1_1_emulation_layer_a_1_1_adapter" ],
     [ "State", "classm5_1_1nfc_1_1_emulation_layer_a.html#a714fb8378088e999ee8726f2431718cb", [
       [ "None", "classm5_1_1nfc_1_1_emulation_layer_a.html#a714fb8378088e999ee8726f2431718cba6adf97f83acf6453d4a6a4b1070f3754", null ],
       [ "Off", "classm5_1_1nfc_1_1_emulation_layer_a.html#a714fb8378088e999ee8726f2431718cbad15305d7a4e34e02489c74a5ef542f36", null ],
@@ -10,6 +11,7 @@ var classm5_1_1nfc_1_1_emulation_layer_a =
     ] ],
     [ "EmulationLayerA", "classm5_1_1nfc_1_1_emulation_layer_a.html#a0a9a8fdc2afd980d8e069b5354866950", null ],
     [ "EmulationLayerA", "classm5_1_1nfc_1_1_emulation_layer_a.html#ad7628497d7b17701284bea33282fc1ca", null ],
+    [ "EmulationLayerA", "classm5_1_1nfc_1_1_emulation_layer_a.html#a710572e01abc852dc006182c822eb573", null ],
     [ "begin", "classm5_1_1nfc_1_1_emulation_layer_a.html#a7bb388444ceae8784ebc6713af5c4651", null ],
     [ "emulatePICC", "classm5_1_1nfc_1_1_emulation_layer_a.html#a28dc0f0938b70793e278be544e7a6713", null ],
     [ "end", "classm5_1_1nfc_1_1_emulation_layer_a.html#a07691cfc18445903313a853d5e0d1fd1", null ],

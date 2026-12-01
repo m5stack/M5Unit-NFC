@@ -1,5 +1,7 @@
 var classm5_1_1nfc_1_1ndef_1_1_record =
 [
+    [ "Record", "classm5_1_1nfc_1_1ndef_1_1_record.html#a354bf45a91c43a33a7de0dcacdbb5f0f", null ],
+    [ "Record", "classm5_1_1nfc_1_1ndef_1_1_record.html#a9a29a4a7b4d8e98088e40ea547d5ec94", null ],
     [ "attribute", "classm5_1_1nfc_1_1ndef_1_1_record.html#aa42d5484118b52ca4ff5c6f068329a99", null ],
     [ "attribute", "classm5_1_1nfc_1_1ndef_1_1_record.html#ad98f885fdc44a7e73fc2646a1f5db251", null ],
     [ "clear", "classm5_1_1nfc_1_1ndef_1_1_record.html#a971de976a6c0b032885218fcac7b0b0a", null ],

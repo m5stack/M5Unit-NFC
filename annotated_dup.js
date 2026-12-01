@@ -65,22 +65,16 @@ var annotated_dup =
         [ "v", null, [
           [ "PICC", "structm5_1_1nfc_1_1v_1_1_p_i_c_c.html", "structm5_1_1nfc_1_1v_1_1_p_i_c_c" ]
         ] ],
-        [ "AdapterST25R3916ForB", "structm5_1_1nfc_1_1_adapter_s_t25_r3916_for_b.html", null ],
-        [ "AdapterST25R3916ForF", "structm5_1_1nfc_1_1_adapter_s_t25_r3916_for_f.html", null ],
-        [ "AdapterST25R3916ForV", "structm5_1_1nfc_1_1_adapter_s_t25_r3916_for_v.html", null ],
         [ "EmulationLayerA", "classm5_1_1nfc_1_1_emulation_layer_a.html", "classm5_1_1nfc_1_1_emulation_layer_a" ],
         [ "EmulationLayerF", "classm5_1_1nfc_1_1_emulation_layer_f.html", "classm5_1_1nfc_1_1_emulation_layer_f" ],
         [ "FCP", "structm5_1_1nfc_1_1_f_c_p.html", "structm5_1_1nfc_1_1_f_c_p" ],
         [ "FileSystem", "classm5_1_1nfc_1_1_file_system.html", "classm5_1_1nfc_1_1_file_system" ],
-        [ "ListenerST25R3916ForA", "structm5_1_1nfc_1_1_listener_s_t25_r3916_for_a.html", "structm5_1_1nfc_1_1_listener_s_t25_r3916_for_a" ],
-        [ "ListenerST25R3916ForF", "structm5_1_1nfc_1_1_listener_s_t25_r3916_for_f.html", "structm5_1_1nfc_1_1_listener_s_t25_r3916_for_f" ],
         [ "NFCBFileSystem", "classm5_1_1nfc_1_1_n_f_c_b_file_system.html", "classm5_1_1nfc_1_1_n_f_c_b_file_system" ],
         [ "NFCLayerA", "classm5_1_1nfc_1_1_n_f_c_layer_a.html", "classm5_1_1nfc_1_1_n_f_c_layer_a" ],
         [ "NFCLayerB", "classm5_1_1nfc_1_1_n_f_c_layer_b.html", "classm5_1_1nfc_1_1_n_f_c_layer_b" ],
         [ "NFCLayerF", "classm5_1_1nfc_1_1_n_f_c_layer_f.html", "classm5_1_1nfc_1_1_n_f_c_layer_f" ],
         [ "NFCLayerInterface", "classm5_1_1nfc_1_1_n_f_c_layer_interface.html", "classm5_1_1nfc_1_1_n_f_c_layer_interface" ],
-        [ "NFCLayerV", "classm5_1_1nfc_1_1_n_f_c_layer_v.html", "classm5_1_1nfc_1_1_n_f_c_layer_v" ],
-        [ "PollerST25R3916ForA", "structm5_1_1nfc_1_1_poller_s_t25_r3916_for_a.html", null ]
+        [ "NFCLayerV", "classm5_1_1nfc_1_1_n_f_c_layer_v.html", "classm5_1_1nfc_1_1_n_f_c_layer_v" ]
       ] ],
       [ "unit", null, [
         [ "CapST25R3916", "classm5_1_1unit_1_1_cap_s_t25_r3916.html", "classm5_1_1unit_1_1_cap_s_t25_r3916" ],

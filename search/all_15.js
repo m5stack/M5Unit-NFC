@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['wakeup_0',['wakeup',['../classm5_1_1nfc_1_1_n_f_c_layer_a.html#af0ee18fb7743f541ce135af87c950275',1,'m5::nfc::NFCLayerA::wakeup()'],['../classm5_1_1nfc_1_1_n_f_c_layer_b.html#a1a4bd73e6949ae6391316024baa7d310',1,'m5::nfc::NFCLayerB::wakeup()']]],
+  ['wakeup_0',['wakeup',['../classm5_1_1nfc_1_1_n_f_c_layer_a.html#af0ee18fb7743f541ce135af87c950275',1,'m5::nfc::NFCLayerA::wakeup()'],['../structm5_1_1nfc_1_1_n_f_c_layer_a_1_1_adapter.html#a703132f3a48e34bbdeb2f1ef53f69fcd',1,'m5::nfc::NFCLayerA::Adapter::wakeup()'],['../classm5_1_1nfc_1_1_n_f_c_layer_b.html#a1a4bd73e6949ae6391316024baa7d310',1,'m5::nfc::NFCLayerB::wakeup()']]],
   ['wearlinks_1',['Wearlinks',['../manufacturer__id_8hpp.html#aae5fb117206b5b278632bbf99d1e4f52a24d12a85aeb5793ca07358a5ea1c6417',1,'m5::nfc']]],
   ['wellknown_2',['Wellknown',['../ndef__record_8hpp.html#a43d1cb99aeb4fdf193bba66a6b4e7153a313f0c0c8c4d7402ad3ca82709c6b0b2',1,'m5::nfc::ndef']]],
   ['wisesec_3',['Wisesec',['../manufacturer__id_8hpp.html#aae5fb117206b5b278632bbf99d1e4f52aa85491a5f53c64f5d548e2a9a93452d8',1,'m5::nfc']]],
@@ -98,6 +98,6 @@ var searchData=
   ['writewakeuptimercontrol_95',['writeWakeupTimerControl',['../classm5_1_1unit_1_1_unit_s_t25_r3916.html#a44f7501715f47862dc579338dec83fcb',1,'m5::unit::UnitST25R3916']]],
   ['writewithmac16_96',['writeWithMAC16',['../classm5_1_1nfc_1_1_n_f_c_layer_f.html#a34899dba220ca49f9762bc5a0d9db3c3',1,'m5::nfc::NFCLayerF']]],
   ['wrong_5flength_5fle_97',['WRONG_LENGTH_LE',['../apdu_8hpp.html#a47cfe093613fbd3f11fcf22156238da3',1,'m5::nfc::apdu']]],
-  ['wtx_5fmax_5fms_98',['wtx_max_ms',['../structm5_1_1nfc_1_1isodep_1_1policy__t.html#a60130450d56f34836f97e535d8b4f4ec',1,'m5::nfc::isodep::policy_t']]],
+  ['wtx_5fmax_5fms_98',['wtx_max_ms',['../structm5_1_1nfc_1_1isodep_1_1config__t.html#a0ed3833dca0a3721c2194b1c5f76647b',1,'m5::nfc::isodep::config_t::wtx_max_ms'],['../structm5_1_1nfc_1_1isodep_1_1policy__t.html#a60130450d56f34836f97e535d8b4f4ec',1,'m5::nfc::isodep::policy_t::wtx_max_ms']]],
   ['wupa_99',['WUPA',['../nfca_8hpp.html#a1a21e28554c0dc7d49466fff910e90acad3d299158514dd7779be84e08f22d4cc',1,'m5::nfc::a']]]
 ];

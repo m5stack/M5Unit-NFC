@@ -19,6 +19,8 @@ var _s_t25_r3916__definition_8hpp =
     [ "calculate_fdt", "_s_t25_r3916__definition_8hpp.html#aedad80139af09e96887b9ece9979b99f", null ],
     [ "calculate_mrt", "_s_t25_r3916__definition_8hpp.html#a45e005a6545b708b5d40445673ff5fd1", null ],
     [ "calculate_nrt", "_s_t25_r3916__definition_8hpp.html#af5465c2ea62624a2691846c9665989cd", null ],
+    [ "I2C_READ_CHUNK_DEFAULT", "_s_t25_r3916__definition_8hpp.html#a265896fadf5fc50efc516e70ec917362", null ],
+    [ "I2C_READ_CHUNK_MIN", "_s_t25_r3916__definition_8hpp.html#a72cf888b001469592e6513ddf7d74244", null ],
     [ "MAX_FIFO_DEPTH", "_s_t25_r3916__definition_8hpp.html#a23d8ebdc9efd6affca9566a3ad523108", null ],
     [ "PT_MEMORY_A_LENGTH", "_s_t25_r3916__definition_8hpp.html#a3bc9e99c48ede032ca794e0c603fd891", null ],
     [ "PT_MEMORY_F_LENGTH", "_s_t25_r3916__definition_8hpp.html#a361ca243f632742c4209b56fc345b3f2", null ],

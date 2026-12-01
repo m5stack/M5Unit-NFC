@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -97,6 +97,7 @@ $(function(){initNavTree('classm5_1_1nfc_1_1_emulation_layer_a.html',''); initRe
 
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
@@ -111,6 +112,12 @@ $(function(){initNavTree('classm5_1_1nfc_1_1_emulation_layer_a.html',''); initRe
 
 <p><code>#include &lt;<a class="el" href="emulation__layer__a_8hpp_source.html">emulation_layer_a.hpp</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structm5_1_1nfc_1_1_emulation_layer_a_1_1_adapter.html">Adapter</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Chip interface for NFC-A card emulation.  <a href="structm5_1_1nfc_1_1_emulation_layer_a_1_1_adapter.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:a714fb8378088e999ee8726f2431718cb" id="r_a714fb8378088e999ee8726f2431718cb"><td class="memItemLeft" align="right" valign="top"><a id="a714fb8378088e999ee8726f2431718cb" name="a714fb8378088e999ee8726f2431718cb"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a714fb8378088e999ee8726f2431718cb">State</a> { <br />
@@ -136,6 +143,9 @@ Public Member Functions</h2></td></tr>
 &#160;</td><td class="memItemRight" valign="bottom"><b>EmulationLayerA</b> (<a class="el" href="classm5_1_1unit_1_1_cap_s_t25_r3916.html">m5::unit::CapST25R3916</a> &amp;u)</td></tr>
 <tr class="memdesc:ad7628497d7b17701284bea33282fc1ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct with CapST25R3916 (SPI) <br /></td></tr>
 <tr class="separator:ad7628497d7b17701284bea33282fc1ca"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a710572e01abc852dc006182c822eb573" id="r_a710572e01abc852dc006182c822eb573"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a710572e01abc852dc006182c822eb573">EmulationLayerA</a> (std::unique_ptr&lt; <a class="el" href="structm5_1_1nfc_1_1_emulation_layer_a_1_1_adapter.html">Adapter</a> &gt; adapter)</td></tr>
+<tr class="memdesc:a710572e01abc852dc006182c822eb573"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct with a chip adapter.  <br /></td></tr>
+<tr class="separator:a710572e01abc852dc006182c822eb573"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae825e954296b17714c73850a674e4461" id="r_ae825e954296b17714c73850a674e4461"><td class="memItemLeft" align="right" valign="top"><a id="ae825e954296b17714c73850a674e4461" name="ae825e954296b17714c73850a674e4461"></a>
 <a class="el" href="#a714fb8378088e999ee8726f2431718cb">State</a>&#160;</td><td class="memItemRight" valign="bottom"><b>state</b> () const</td></tr>
 <tr class="memdesc:ae825e954296b17714c73850a674e4461"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the current emulation state. <br /></td></tr>
@@ -188,7 +198,43 @@ uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>_memory_size</b> 
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Common interface layer for each chip of the NFC-A emulation. </p>
 <dl class="section note"><dt>Note</dt><dd>The chip emulates one technology at a time, so this cannot run alongside <a class="el" href="classm5_1_1nfc_1_1_emulation_layer_f.html" title="Common interface layer for each chip of the NFC-F emulation.">EmulationLayerF</a>. The unit must be configured for NFC-A emulation before <a class="el" href="#a7bb388444ceae8784ebc6713af5c4651" title="Begin NFC-A emulation.">begin()</a>. </dd></dl>
-</div><h2 class="groupheader">Member Function Documentation</h2>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a710572e01abc852dc006182c822eb573" name="a710572e01abc852dc006182c822eb573"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a710572e01abc852dc006182c822eb573">&#9670;&#160;</a></span>EmulationLayerA()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">m5::nfc::EmulationLayerA::EmulationLayerA </td>
+          <td>(</td>
+          <td class="paramtype">std::unique_ptr&lt; <a class="el" href="structm5_1_1nfc_1_1_emulation_layer_a_1_1_adapter.html">Adapter</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>adapter</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Construct with a chip adapter. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">adapter</td><td><a class="el" href="structm5_1_1nfc_1_1_emulation_layer_a_1_1_adapter.html" title="Chip interface for NFC-A card emulation.">Adapter</a> that drives the chip </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>Lets a chip this library does not know about be used without editing this header. The layer takes ownership of the adapter </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>adapter must not be null </dd></dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
 <a id="af31a4e6ed78bbf850a4f08b7f60c6b88" name="af31a4e6ed78bbf850a4f08b7f60c6b88"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af31a4e6ed78bbf850a4f08b7f60c6b88">&#9670;&#160;</a></span>receive_callback()</h2>
 

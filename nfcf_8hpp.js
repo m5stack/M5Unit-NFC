@@ -73,6 +73,8 @@ var nfcf_8hpp =
     [ "operator==", "nfcf_8hpp.html#a9d5df6f8cc40e297cb675451d4f20774", null ],
     [ "read_response_blocks", "nfcf_8hpp.html#ab5f9161426e9fd1f8fa5267c592dfc86", null ],
     [ "timeslot_to_slot", "nfcf_8hpp.html#a89d13d59812d64bb13835a45aebebeba", null ],
+    [ "FELICA_MAX_NODES", "nfcf_8hpp.html#aa460702bd8fbcccc1eec4bb8b41b1689", null ],
+    [ "FELICA_MAX_PACKET_LENGTH_REQUEST_SERVICE", "nfcf_8hpp.html#a27fe04ec4777c18eab48986c15fe35f2", null ],
     [ "FELICA_READ_RESPONSE_HEADER_SIZE", "nfcf_8hpp.html#a176ca359915e98e7a987f4653a4c7b2f", null ],
     [ "format_felica_plug", "nfcf_8hpp.html#a703ced21afb41aef9aa9f100b80b25ce", null ],
     [ "format_lite", "nfcf_8hpp.html#afe6ad9f347b81b810097fd17b31af8d2", null ],

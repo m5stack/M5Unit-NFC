@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -97,6 +97,7 @@ $(function(){initNavTree('classm5_1_1nfc_1_1_n_f_c_layer_b.html',''); initResiza
 
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
@@ -119,6 +120,12 @@ Inheritance diagram for m5::nfc::NFCLayerB:</div>
   </map>
 </div></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_b_1_1_adapter.html">Adapter</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Chip interface for NFC-B.  <a href="structm5_1_1nfc_1_1_n_f_c_layer_b_1_1_adapter.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac1c5ad5d5be6fc374e4cad8d1a14c9da" id="r_ac1c5ad5d5be6fc374e4cad8d1a14c9da"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1c5ad5d5be6fc374e4cad8d1a14c9da">NFCLayerB</a> (<a class="el" href="classm5_1_1unit_1_1_unit_s_t25_r3916.html">m5::unit::UnitST25R3916</a> &amp;u)</td></tr>
@@ -130,6 +137,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a6e75370322d135218de578bf429379e8" id="r_a6e75370322d135218de578bf429379e8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e75370322d135218de578bf429379e8">NFCLayerB</a> (m5::unit::UnitWS1850S &amp;u)</td></tr>
 <tr class="memdesc:a6e75370322d135218de578bf429379e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor with UnitWS1850S (M5Unit-RFID)  <br /></td></tr>
 <tr class="separator:a6e75370322d135218de578bf429379e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a72588f2848ea9aa9b10362242079a794" id="r_a72588f2848ea9aa9b10362242079a794"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72588f2848ea9aa9b10362242079a794">NFCLayerB</a> (std::unique_ptr&lt; <a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_b_1_1_adapter.html">Adapter</a> &gt; adapter)</td></tr>
+<tr class="memdesc:a72588f2848ea9aa9b10362242079a794"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor with a chip adapter.  <br /></td></tr>
+<tr class="separator:a72588f2848ea9aa9b10362242079a794"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a122b2ce7114b2c5ed04e7b7457c2e098" id="r_a122b2ce7114b2c5ed04e7b7457c2e098"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a122b2ce7114b2c5ed04e7b7457c2e098">transceive</a> (uint8_t *rx, uint16_t &amp;rx_len, const uint8_t *tx, const uint16_t tx_len, const uint32_t timeout_ms) override</td></tr>
 <tr class="memdesc:a122b2ce7114b2c5ed04e7b7457c2e098"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transceive (NFC-B)  <br /></td></tr>
 <tr class="separator:a122b2ce7114b2c5ed04e7b7457c2e098"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -238,7 +248,7 @@ Protected Attributes</h2></td></tr>
 <div class="textblock"><p>Common interface layer for each chip of the NFC-B reader. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ac1c5ad5d5be6fc374e4cad8d1a14c9da" name="ac1c5ad5d5be6fc374e4cad8d1a14c9da"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac1c5ad5d5be6fc374e4cad8d1a14c9da">&#9670;&#160;</a></span>NFCLayerB() <span class="overload">[1/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1c5ad5d5be6fc374e4cad8d1a14c9da">&#9670;&#160;</a></span>NFCLayerB() <span class="overload">[1/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -271,7 +281,7 @@ Protected Attributes</h2></td></tr>
 </div>
 </div>
 <a id="a3db1fee95788ddc14b489b059b6fc2d2" name="a3db1fee95788ddc14b489b059b6fc2d2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3db1fee95788ddc14b489b059b6fc2d2">&#9670;&#160;</a></span>NFCLayerB() <span class="overload">[2/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3db1fee95788ddc14b489b059b6fc2d2">&#9670;&#160;</a></span>NFCLayerB() <span class="overload">[2/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -304,7 +314,7 @@ Protected Attributes</h2></td></tr>
 </div>
 </div>
 <a id="a6e75370322d135218de578bf429379e8" name="a6e75370322d135218de578bf429379e8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6e75370322d135218de578bf429379e8">&#9670;&#160;</a></span>NFCLayerB() <span class="overload">[3/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e75370322d135218de578bf429379e8">&#9670;&#160;</a></span>NFCLayerB() <span class="overload">[3/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -333,6 +343,41 @@ Protected Attributes</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a72588f2848ea9aa9b10362242079a794" name="a72588f2848ea9aa9b10362242079a794"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72588f2848ea9aa9b10362242079a794">&#9670;&#160;</a></span>NFCLayerB() <span class="overload">[4/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">m5::nfc::NFCLayerB::NFCLayerB </td>
+          <td>(</td>
+          <td class="paramtype">std::unique_ptr&lt; <a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_b_1_1_adapter.html">Adapter</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>adapter</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Constructor with a chip adapter. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">adapter</td><td><a class="el" href="structm5_1_1nfc_1_1_n_f_c_layer_b_1_1_adapter.html" title="Chip interface for NFC-B.">Adapter</a> that drives the chip </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>Lets a chip this library does not know about be used without editing this header. The layer takes ownership of the adapter </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>adapter must not be null </dd></dl>
 
 </div>
 </div>
@@ -413,7 +458,7 @@ Protected Attributes</h2></td></tr>
 <p>Deselect (S(DESELECT)) the specified PICC. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">pupi</td><td>PUPI (4 bytes) </td></tr>
+    <tr><td class="paramname">pupi</td><td>PUPI (4 bytes, unused: S(DESELECT) addresses the PICC by CID) </td></tr>
     <tr><td class="paramname">cid</td><td>CID (0xFF if not used) </td></tr>
     <tr><td class="paramname">timeout_ms</td><td>Timeout(ms) </td></tr>
   </table>
@@ -506,7 +551,7 @@ Protected Attributes</h2></td></tr>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">piccs</td><td>Detected PICCs (one per activated PICC candidate) </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">afi</td><td>Application Family Identifier (0x00 all) </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">max_picc</td><td>How many to detect </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">max_piccs</td><td>How many to detect </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>Polling time budget in milliseconds </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">req_timeout_ms</td><td>Timeout for each REQB/WUPB request in milliseconds </td></tr>
   </table>
@@ -840,7 +885,7 @@ Protected Attributes</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">atqb</td><td>ATQB received from PICC (at atqb_len) </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">[in/out]</td><td>atqb_len in:atqb length out:actual received length </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">atqb_len</td><td>in:atqb length out:actual received length </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">afi</td><td>Application Family Identifier (0x00 all) </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">slots</td><td>Number of slots required </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>Timeout in milliseconds </td></tr>
@@ -1123,7 +1168,7 @@ Protected Attributes</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">atqb</td><td>ATQB received from PICC (at least atqb_len) </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">[in/out]</td><td>atqb_len in:atqb length out:actual received length </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">atqb_len</td><td>in:atqb length out:actual received length </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">afi</td><td>Application Family Identifier (0x00 all) </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">slots</td><td>Number of slots required </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>Timeout in milliseconds </td></tr>

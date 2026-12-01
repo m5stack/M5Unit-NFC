@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -134,10 +134,51 @@ uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>irq</b> {}</td></t
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>emulation</b> {}</td></tr>
 <tr class="memdesc:aaf309530d5992a1090bc62e4d13e8e2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Emulation mode? <br /></td></tr>
 <tr class="separator:aaf309530d5992a1090bc62e4d13e8e2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a99ffd019e20b191a88dad5fb8a7f8170" id="r_a99ffd019e20b191a88dad5fb8a7f8170"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99ffd019e20b191a88dad5fb8a7f8170">i2c_read_chunk</a> {<a class="el" href="_s_t25_r3916__definition_8hpp.html#a265896fadf5fc50efc516e70ec917362">st25r3916::I2C_READ_CHUNK_DEFAULT</a>}</td></tr>
+<tr class="memdesc:a99ffd019e20b191a88dad5fb8a7f8170"><td class="mdescLeft">&#160;</td><td class="mdescRight">Largest FIFO read issued in one I2C transaction, in bytes.  <br /></td></tr>
+<tr class="separator:a99ffd019e20b191a88dad5fb8a7f8170"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a488ab7765e439f53b0c388e761914011" id="r_a488ab7765e439f53b0c388e761914011"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a488ab7765e439f53b0c388e761914011">update_interval_ms</a> {}</td></tr>
+<tr class="memdesc:a488ab7765e439f53b0c388e761914011"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shortest gap between two interrupt polls in <a class="el" href="classm5_1_1unit_1_1_unit_s_t25_r3916.html#ae18777283efe5d2fdd1155ddd020de48" title="Update the unit state.">update()</a>, in milliseconds.  <br /></td></tr>
+<tr class="separator:a488ab7765e439f53b0c388e761914011"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Settings for begin. </p>
-</div></div><!-- contents -->
+</div><h2 class="groupheader">Member Data Documentation</h2>
+<a id="a99ffd019e20b191a88dad5fb8a7f8170" name="a99ffd019e20b191a88dad5fb8a7f8170"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99ffd019e20b191a88dad5fb8a7f8170">&#9670;&#160;</a></span>i2c_read_chunk</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t m5::unit::UnitST25R3916::config_t::i2c_read_chunk {<a class="el" href="_s_t25_r3916__definition_8hpp.html#a265896fadf5fc50efc516e70ec917362">st25r3916::I2C_READ_CHUNK_DEFAULT</a>}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Largest FIFO read issued in one I2C transaction, in bytes. </p>
+<p>Arduino's Wire reads at most as many bytes as its buffer holds (128 by default), and a core before 3.3.11 writes past that buffer instead of refusing the read, so a longer FIFO read is taken in pieces no larger than this. Raise it to match a larger Wire::setBufferSize() and spend fewer transactions, or lower it to match a smaller one. Values below <a class="el" href="_s_t25_r3916__definition_8hpp.html#a72cf888b001469592e6513ddf7d74244" title="Smallest buffer Arduino&#39;s Wire accepts, and so the floor for i2c_read_chunk.">st25r3916::I2C_READ_CHUNK_MIN</a> are raised to it, since Wire refuses a smaller buffer. Has no effect on SPI, which has no such limit. </p>
+
+</div>
+</div>
+<a id="a488ab7765e439f53b0c388e761914011" name="a488ab7765e439f53b0c388e761914011"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a488ab7765e439f53b0c388e761914011">&#9670;&#160;</a></span>update_interval_ms</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t m5::unit::UnitST25R3916::config_t::update_interval_ms {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Shortest gap between two interrupt polls in <a class="el" href="classm5_1_1unit_1_1_unit_s_t25_r3916.html#ae18777283efe5d2fdd1155ddd020de48" title="Update the unit state.">update()</a>, in milliseconds. </p>
+<p>Only meaningful without an IRQ pin, where <a class="el" href="classm5_1_1unit_1_1_unit_s_t25_r3916.html#ae18777283efe5d2fdd1155ddd020de48" title="Update the unit state.">update()</a> reads the interrupt registers to keep track of what the chip has raised. That read costs three I2C transactions, so a loop that returns quickly can spend a lot of bus time on it. Zero, the default, polls on every call. A larger value delays when the stored interrupts catch up without losing any, since the chip holds each bit until it is read. </p>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->

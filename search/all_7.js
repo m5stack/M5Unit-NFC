@@ -9,7 +9,7 @@ var searchData=
   ['historical_5flen_6',['historical_len',['../structm5_1_1nfc_1_1a_1_1_a_t_s.html#a417bdba772f804afba6cb722d7857298',1,'m5::nfc::a::ATS']]],
   ['hitachi_7',['Hitachi',['../manufacturer__id_8hpp.html#aae5fb117206b5b278632bbf99d1e4f52ac76e5f5afd86d0ca4d39ff7bb3fd722d',1,'m5::nfc']]],
   ['hitachiulsi_8',['HitachiUlsi',['../manufacturer__id_8hpp.html#aae5fb117206b5b278632bbf99d1e4f52ab9c7b1758e2866e63d2b7032e97519fb',1,'m5::nfc']]],
-  ['hlt_9',['hlt',['../classm5_1_1nfc_1_1_n_f_c_layer_b.html#a793a94c93e909bd2b0eed7835cefb828',1,'m5::nfc::NFCLayerB']]],
+  ['hlt_9',['hlt',['../structm5_1_1nfc_1_1_n_f_c_layer_a_1_1_adapter.html#a3c28f1275d2b0679d0c5ade25f65e55b',1,'m5::nfc::NFCLayerA::Adapter::hlt()'],['../classm5_1_1nfc_1_1_n_f_c_layer_b.html#a793a94c93e909bd2b0eed7835cefb828',1,'m5::nfc::NFCLayerB::hlt()']]],
   ['hlta_10',['HLTA',['../nfca_8hpp.html#a1a21e28554c0dc7d49466fff910e90aca56861bff3805bf618d0a05acf1e9585e',1,'m5::nfc::a']]],
   ['hltb_11',['HLTB',['../nfcb_8hpp.html#ae2a856e80084be96e7eab93c4007af8ca64f2b46f660a112d2cc1a68e522cb0e0',1,'m5::nfc::b']]],
   ['hmt_12',['Hmt',['../manufacturer__id_8hpp.html#aae5fb117206b5b278632bbf99d1e4f52ac74b16e4e10cd1c81587d247b2027e4c',1,'m5::nfc']]],

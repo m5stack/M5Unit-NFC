@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -236,7 +236,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a7cd6e96011e7ac36649663a5a3c3e804 inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor with IsoDEP.  <br /></td></tr>
 <tr class="separator:a7cd6e96011e7ac36649663a5a3c3e804 inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7d501a0770b5a34d349e5809b4f895f4 inherit pub_methods_classm5_1_1nfc_1_1_file_system" id="r_a7d501a0770b5a34d349e5809b4f895f4"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; uint8_t &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classm5_1_1nfc_1_1_file_system.html#a7d501a0770b5a34d349e5809b4f895f4">lastSelectData</a> () const</td></tr>
-<tr class="memdesc:a7d501a0770b5a34d349e5809b4f895f4 inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last SELECT response data (SW excluded)  <br /></td></tr>
+<tr class="memdesc:a7d501a0770b5a34d349e5809b4f895f4 inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="mdescLeft">&#160;</td><td class="mdescRight">Data the last SELECT returned, SW excluded.  <br /></td></tr>
 <tr class="separator:a7d501a0770b5a34d349e5809b4f895f4 inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acb403719f85fc87ff2901b8e8f0a303e inherit pub_methods_classm5_1_1nfc_1_1_file_system" id="r_acb403719f85fc87ff2901b8e8f0a303e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classm5_1_1nfc_1_1_file_system.html#acb403719f85fc87ff2901b8e8f0a303e">createFile</a> (const uint8_t *fcp, const uint16_t fcp_len)</td></tr>
 <tr class="memdesc:acb403719f85fc87ff2901b8e8f0a303e inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="mdescLeft">&#160;</td><td class="mdescRight">CREATE FILE.  <br /></td></tr>
@@ -254,7 +254,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ac36340e28a4f58001fca8d8e277b3ff9 inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="mdescLeft">&#160;</td><td class="mdescRight">SELECT by File ID with explicit response type.  <br /></td></tr>
 <tr class="separator:ac36340e28a4f58001fca8d8e277b3ff9 inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0503db312968888ab64f023916a7c682 inherit pub_methods_classm5_1_1nfc_1_1_file_system" id="r_a0503db312968888ab64f023916a7c682"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classm5_1_1nfc_1_1_file_system.html#a0503db312968888ab64f023916a7c682">selectFileIdAuto</a> (const uint16_t fid, const <a class="el" href="apdu_8hpp.html#a74836436e907c80c9a02040d912e6400">m5::nfc::apdu::SelectOccurrence</a> occ=<a class="el" href="apdu_8hpp.html#a74836436e907c80c9a02040d912e6400a703aba6102ad8dd4829bc645f464c0b0">m5::nfc::apdu::SelectOccurrence::FirstOrOnly</a>)</td></tr>
-<tr class="memdesc:a0503db312968888ab64f023916a7c682 inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="mdescLeft">&#160;</td><td class="mdescRight">SELECT by File ID with auto response fallback (None-&gt;FCI-&gt;<a class="el" href="structm5_1_1nfc_1_1_f_c_p.html" title="File Control Parameters.">FCP</a>)  <br /></td></tr>
+<tr class="memdesc:a0503db312968888ab64f023916a7c682 inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="mdescLeft">&#160;</td><td class="mdescRight">SELECT by File ID with auto response fallback (FCI-&gt;None-&gt;<a class="el" href="structm5_1_1nfc_1_1_f_c_p.html" title="File Control Parameters.">FCP</a>)  <br /></td></tr>
 <tr class="separator:a0503db312968888ab64f023916a7c682 inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae89a1668d4bd55d89e06760ac5471db8 inherit pub_methods_classm5_1_1nfc_1_1_file_system" id="r_ae89a1668d4bd55d89e06760ac5471db8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classm5_1_1nfc_1_1_file_system.html#ae89a1668d4bd55d89e06760ac5471db8">selectByDfName</a> (const uint8_t *aid, const uint8_t aid_len, const <a class="el" href="apdu_8hpp.html#a43277a89917969f53d3b2feb57caecbf">m5::nfc::apdu::SelectResponse</a> res=<a class="el" href="apdu_8hpp.html#a43277a89917969f53d3b2feb57caecbfa74198f9e44085e24bba72b3ccac4c13a">m5::nfc::apdu::SelectResponse::FCI</a>, const <a class="el" href="apdu_8hpp.html#a74836436e907c80c9a02040d912e6400">m5::nfc::apdu::SelectOccurrence</a> occ=<a class="el" href="apdu_8hpp.html#a74836436e907c80c9a02040d912e6400a703aba6102ad8dd4829bc645f464c0b0">m5::nfc::apdu::SelectOccurrence::FirstOrOnly</a>)</td></tr>
 <tr class="memdesc:ae89a1668d4bd55d89e06760ac5471db8 inherit pub_methods_classm5_1_1nfc_1_1_file_system"><td class="mdescLeft">&#160;</td><td class="mdescRight">SELECT by DF Name with explicit response type.  <br /></td></tr>
@@ -833,7 +833,7 @@ std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom">
 <p>Delete TransactionMAC file (required for ISOReadBinary to work) </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">file_no</td><td>File number of TMAC file (default 0) </td></tr>
+    <tr><td class="paramname">file_no</td><td>File number of TMAC file </td></tr>
     <tr><td class="paramname">ctx</td><td>EV2 context (must be authenticated with AppMasterKey) </td></tr>
   </table>
   </dd>

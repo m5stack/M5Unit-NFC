@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.1.2 git rev:63c4caa</span>
+   <div id="projectname">M5Unit-NFC<span id="projectnumber">&#160;0.2.0 git rev:733f4b7</span>
    </div>
   </td>
  </tr>
@@ -411,7 +411,7 @@ Public Member Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">rx_inf</td><td>Receive INF buffer </td></tr>
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_inf_len</td><td>In: capacity of rx_inf, Out: received INF length </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">rx_inf_len</td><td>In: capacity of rx_inf, Out: received INF length on success </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">tx_inf</td><td>Transmit INF buffer </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">tx_inf_len</td><td>Transmit INF length </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">info</td><td>Optional receive information (chaining/WTX) </td></tr>
@@ -420,7 +420,9 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if succeeded </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>override_policy applies to this exchange only; it does not persist and does not reset the block number </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>override_policy applies to this exchange only; it does not persist and does not reset the block number </dd>
+<dd>
+On a false return rx_inf is not INF and rx_inf_len is only guaranteed not to exceed the capacity passed in, so treat rx_inf as INF only when this returns true </dd></dl>
 
 </div>
 </div>
